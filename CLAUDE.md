@@ -17,7 +17,8 @@ A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or 
 5. `csvMeta` — reads `activities.csv`: activity type, name, date, distance (prefers the metres column), moving time (`secs`) and elapsed time (`el`). Running is decided by `RUN_RE` on the CSV type, else the file's sport.
 6. `load()` — merges CSV metadata with parsed files; runs without GPS (treadmill) count in totals but get no route tile. `raceGuess` auto-marks races from names (`RACE_RE`) or a Workout Type column.
 7. `draw()` — paints the poster on `#cv`, sized from `SIZES[size]`; vertical layout hangs from `T` (top, after the size's safe margin) and `B` (bottom). Sections top to bottom: title (`#title`, default "Running Recap") + year (Inter 800), first–latest run range, 4 stats (label above number), route grid with cell lines and race highlight, Race days list (date · name · moving time · km; 1 column ≤4 races, else 2 columns filled top-to-bottom; up to 16 races (two even columns of 8), `maxR` 8 on Square; more than 8 races switch to compact rows; overflow shows "+N more"), Monthly mileage bars with km labels and MMM months.
-8. Controls + `render()` — preview is an `<img>` from `canvas.toBlob` so phones can long-press save; the Save button downloads a PNG; the Copy button (shown when `ClipboardItem` exists) writes the PNG to the clipboard so it can be pasted into an IG Story as a sticker.
+8. Footer — credit "Made by @creamxhnj & @k_waroon" (Instagram links) and a translated DM prompt (`contact` key).
+9. Controls + `render()` — preview is an `<img>` from `canvas.toBlob` so phones can long-press save; the Save button downloads a PNG; the Copy button (shown when `ClipboardItem` exists) writes the PNG to the clipboard so it can be pasted into an IG Story as a sticker.
 
 ## Conventions
 
