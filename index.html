@@ -110,7 +110,7 @@ main{max-width:1320px;margin:auto;padding:20px 20px 48px;display:grid;gap:16px;g
 .bar i{display:block;height:100%;width:0;background:var(--red)}
 .grid2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 fieldset{border:0;padding:0;margin:0}
-.panel>fieldset+fieldset,.panel>.grid2+fieldset,.panel>fieldset+.grid2{margin-top:16px}
+#s-race>fieldset+fieldset,#s-opts>[data-g]{margin-top:16px}#s-opts>h2+[data-g]{margin-top:0}#bibbox .hint{margin:8px 0 0}
 .grid2 fieldset{display:grid;grid-template-rows:auto 1fr}
 legend{font-weight:700;margin-bottom:6px;padding:0;font-size:15px}
 select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
@@ -127,7 +127,6 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 #sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #sizes button{justify-content:center;padding:0 6px;flex-direction:column;gap:0;height:56px;line-height:1.2}
 #sizes small{color:var(--mut);font-size:13px}
-@media(max-width:480px){#themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #themes button{justify-content:center;padding:0 8px}
 .chips button{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:flex;align-items:center;gap:8px}
 .chips button:hover{border-color:var(--mut)}
@@ -148,7 +147,7 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 .rn label{display:grid;grid-template-columns:3.4em minmax(0,1fr) 6.6em;gap:10px;align-items:center}
 .rn label span{color:var(--red);font-weight:700}
 </style>
-<main>
+<main data-tab="look">
 <section class="panel" id="s-data">
 <h2><i>1</i><span data-i="s1">ไฟล์จาก Strava</span></h2>
 <details class="how" id="howto" open>
@@ -192,22 +191,42 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 
 <section class="panel" id="s-opts">
 <h2><i>2</i><span data-i="s2">ปรับโปสเตอร์</span></h2>
-<fieldset><legend data-i="lLook"></legend><div class="chips" id="looks"><button type="button" data-look="poster" aria-pressed="true" data-i="lookPoster"></button><button type="button" data-look="bib" aria-pressed="false"><span data-i="lookBib"></span><b class="new">NEW</b></button></div></fieldset>
-<style>#bibCols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}#bibCols button{min-width:0;height:62px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;font-size:13px}#bibCols i{width:24px;height:24px;margin:0}</style>
-<div id="bibbox" style="margin:16px 0" hidden><div class="grid2">
+<fieldset data-g="look"><legend data-i="lLook"></legend><div class="chips" id="looks"><button type="button" data-look="poster" aria-pressed="true" data-i="lookPoster"></button><button type="button" data-look="bib" aria-pressed="false"><span data-i="lookBib"></span><b class="new">NEW</b></button></div></fieldset>
+<div id="bibbox" data-g="look" hidden><div class="grid2">
 <fieldset><legend data-i="lBibOf"></legend><select id="bibOf"></select></fieldset>
 <fieldset><legend data-i="lBibNo"></legend><input type="text" id="bibNo" maxlength="10" data-ip="phBibNo"></fieldset>
-<p class="hint" style="grid-column:1/-1;margin:-6px 0 4px" data-i="bibHint"></p>
-<fieldset style="grid-column:1/-1"><legend data-i="lBibCol"></legend><div class="chips" id="bibCols"></div></fieldset>
-</div></div>
-<div class="grid2">
+</div><p class="hint" data-i="bibHint"></p></div>
+<fieldset data-g="look"><legend data-i="lSize"></legend><div class="chips" id="sizes"></div></fieldset>
+<fieldset data-g="col"><legend>Theme</legend><div class="chips" id="themes"></div><p class="hint" style="margin:8px 0 0" data-i="themeHint"></p></fieldset>
+<fieldset id="inkbox" data-g="col" hidden><legend data-i="lInk">สีตัวหนังสือ</legend><div class="chips" id="inks"><button type="button" data-ink="light"><i style="background:#fff"></i><span data-i="inkLight"></span></button><button type="button" data-ink="dark"><i style="background:#111"></i><span data-i="inkDark"></span></button><button type="button" data-ink="orange"><i style="background:#fc4c02"></i><span data-i="inkOrange"></span></button></div></fieldset>
+<style>
+#colbox .top{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+#colbox .top .chips button{padding:0 14px}#colbox .top .chips i{width:20px;height:20px}#colbox [hidden]{display:none!important}
+#pal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;justify-items:center}
+#pal button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(128,128,128,.45);cursor:pointer;padding:0;transition:transform .15s}
+#pal button:active{transform:scale(.92)}
+#pal button[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink)}
+#shades{display:flex;margin:14px 0 12px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+#shades button{flex:1;height:44px;border:0;padding:0;cursor:pointer;display:grid;place-items:center}
+#shades button[aria-pressed=true]::after{content:"";width:12px;height:12px;border-radius:50%;background:currentColor}
+.hexrow{display:flex;gap:8px;align-items:center}
+.hexrow label{position:relative;flex:none;width:44px;height:44px;border-radius:50%;background:conic-gradient(#f33,#fc3,#3c6,#3cf,#36f,#c3f,#f33);cursor:pointer;overflow:hidden}
+.hexrow label:focus-within{outline:3px solid var(--red);outline-offset:2px}
+.hexrow input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#hex{flex:1;text-transform:uppercase;font-variant-numeric:tabular-nums}#hex[aria-invalid=true]{border-color:var(--red)}
+#colReset{flex:none;height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px}
+#hexErr{color:var(--red);margin:6px 0 0;font-size:14px}
+</style>
+<fieldset id="colbox" data-g="col"><legend data-i="lCol"></legend>
+<div class="top"><div class="chips" id="slots"><button type="button" data-s="main"><i></i><span data-i="slotMain"></span></button><button type="button" data-s="bg"><i></i><span data-i="slotBg"></span></button></div></div>
+<div id="pal"></div><div id="shades"></div>
+<div class="hexrow"><label data-il="wheelL"><input type="color" id="wheel" data-il="wheelL"></label><input type="text" id="hex" maxlength="9" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="#FC4C02" data-il="hexL"><button type="button" id="colReset" data-i="colReset"></button></div>
+<p id="hexErr" hidden data-i="hexErr"></p></fieldset>
+<div class="grid2" data-g="text">
 <fieldset><legend data-i="lTitle">หัวข้อโปสเตอร์</legend><input type="text" id="title" maxlength="32" value="Running Recap"></fieldset>
 <fieldset><legend data-i="lName">ชื่อบนโปสเตอร์</legend><input type="text" id="name" maxlength="28" placeholder="ชื่อของคุณ" data-ip="phName"></fieldset>
 </div>
-<fieldset><legend data-i="lYear">ปี</legend><select id="year" style="max-width:180px"><option>2026</option></select></fieldset>
-<fieldset><legend>Theme</legend><div class="chips" id="themes"></div><p class="hint" style="margin:8px 0 0" data-i="themeHint"></p></fieldset>
-<fieldset id="inkbox" hidden><legend data-i="lInk">สีตัวหนังสือ</legend><div class="chips" id="inks"><button type="button" data-ink="light"><i style="background:#fff"></i><span data-i="inkLight"></span></button><button type="button" data-ink="dark"><i style="background:#111"></i><span data-i="inkDark"></span></button><button type="button" data-ink="orange"><i style="background:#fc4c02"></i><span data-i="inkOrange"></span></button></div></fieldset>
-<fieldset><legend data-i="lSize">ขนาดรูป</legend><div class="chips" id="sizes"></div></fieldset>
+<fieldset data-g="text"><legend data-i="lYear">ปี</legend><select id="year" style="max-width:180px"><option>2026</option></select></fieldset>
 </section>
 
 <section class="panel" id="s-race">
@@ -236,14 +255,38 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 .act button.ghost{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 #cliptip{color:var(--red);font-weight:700}
 </style>
-<section class="poster">
+<section class="poster" id="s-poster">
 <img id="out" alt="โปสเตอร์วิ่งประจำปี" data-ia="alt">
 <small id="cap" data-i="cap">ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง</small>
 <div class="act"><button id="sh" hidden data-i="share"></button><button id="dl" hidden data-i="dl">บันทึกเป็น PNG</button><button id="cp" class="ghost" hidden data-i="copy">Copy รูป</button></div>
 <small id="cliptip" hidden data-i="tipClear"></small>
 <small id="dlmsg" data-i="dlmsg">บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้</small>
+<div class="tabs" id="tabs" role="group" data-il="tabsL"><button type="button" data-tab="look" data-i="tabLook" aria-pressed="true"></button><button type="button" data-tab="col" data-i="tabCol" aria-pressed="false"></button><button type="button" data-tab="text" data-i="tabText" aria-pressed="false"></button><button type="button" data-tab="race" data-i="tabRace" aria-pressed="false"></button></div>
 </section>
 </main>
+<style>
+.tabs{display:none}
+/* phones and tablets: the picture stays in view while the options change under it, one tab at a time */
+@media(max-width:999px){
+header>div{padding:12px 20px 22px;gap:8px}header h1{margin-top:2px}.cta{gap:8px;margin-top:6px}.cta label,.cta button{padding:0 18px;font-size:16px;min-height:48px}
+main{display:flex;flex-direction:column;align-items:stretch;padding-bottom:24px}
+#s-data{order:0}#s-play{order:1}#s-poster{order:2}#s-opts{order:3}#s-race{order:4}
+#s-play{padding:14px 0 14px 18px}#s-play p{margin:4px 0 12px}#fan{height:160px}#fan canvas{zoom:.82}
+.poster{position:sticky;top:0;z-index:5;margin:0 -20px;padding:12px 20px 10px;gap:10px;background:var(--bg);border-bottom:1px solid var(--line)}
+main.typing .poster{position:static}
+.poster img{width:auto;max-width:100%;height:38vh;height:38svh;min-height:210px;max-height:460px;box-shadow:none;outline:1px solid var(--line)}
+.poster .act button{height:44px;padding:0 16px;font-size:15px;white-space:nowrap}#themes button{font-size:15px;gap:6px;padding:0 6px}.poster .act{gap:8px;flex-wrap:nowrap}
+.poster #cliptip,.poster #dlmsg.def{display:none}.poster small{padding:0;line-height:1.3;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:560px;background:var(--card);border-radius:14px;padding:4px}
+.tabs button{height:44px;border:0;border-radius:11px;background:none;padding:0 4px;font-weight:700;font-size:15px;cursor:pointer;color:var(--mut)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#s-opts,#s-race{border:0;padding:4px 0 0;min-height:48vh;animation:none}#s-opts>h2,#s-race>h2{display:none}
+main[data-tab=race] #s-opts,main:not([data-tab=race]) #s-race{display:none}
+main[data-tab=look] #s-opts>[data-g]:not([data-g=look]),main[data-tab=col] #s-opts>[data-g]:not([data-g=col]),main[data-tab=text] #s-opts>[data-g]:not([data-g=text]){display:none}
+#s-opts>[data-g]{margin-top:0;margin-bottom:18px}
+main.loaded #howto,main.loaded .note{display:none}main.loaded .drop{padding:12px}main.loaded .drop span{display:none}main.loaded .drop b{font-size:16px;margin:0}
+}
+</style>
 <style>
 footer{border-top:1px solid var(--line);margin-top:8px}
 footer div{max-width:1320px;margin:auto;padding:22px 20px 34px;text-align:center;font-size:15px;color:var(--mut);display:grid;gap:4px}
@@ -307,7 +350,7 @@ footer a:hover{color:var(--red);text-decoration:underline}
 <script>
 {
 const $=s=>document.querySelector(s);
-const L={"th": {"sub": "ใส่ไฟล์ ZIP จาก Strava แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งทั้งปี", "s1": "ไฟล์จาก Strava", "how": "ยังไม่มีไฟล์? วิธีโหลดจาก Strava", "h1": "เปิด \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> ใน\u003cb>เบราว์เซอร์\u003c/b> (Chrome, Safari) แล้วล็อกอิน \u003cb>ทำในแอป Strava ไม่ได้\u003c/b> เพราะเมนูนี้มีแค่บนเว็บ บนมือถือถ้ากดลิงก์แล้วเด้งเข้าแอป ให้กดค้างที่ลิงก์แล้วเลือกเปิดในเบราว์เซอร์", "h2": "กดรูปโปรไฟล์มุมขวาบน แล้วไปที่ \u003cb>Settings\u003c/b> และ \u003cb>My Account\u003c/b>", "h3": "หาหัวข้อ \u003cb>Download or Delete Your Account\u003c/b> แล้วกด \u003cb>Get Started\u003c/b>", "h4": "ในส่วน Download Request กด \u003cb>Request Your Archive\u003c/b> \u003cspan class=\"warn\">ห้ามกด Request Account Deletion เพราะเป็นการลบบัญชี\u003c/span>", "h5": "รออีเมลจาก Strava อาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง แล้วกดลิงก์ในอีเมลเพื่อดาวน์โหลดไฟล์ \u003cb>export_….zip\u003c/b>", "h6": "กลับมาหน้านี้ แล้วกด \u003cb>เลือกไฟล์ ZIP จาก Strava\u003c/b> ด้านล่าง เลือกไฟล์นั้นได้เลย ไม่ต้องแตกไฟล์", "howp": "ถ้าไม่เจออีเมล ลองดูในโฟลเดอร์ Spam หรือ Promotions", "dropb": "เลือกไฟล์ ZIP จาก Strava", "drops": "คลิกเพื่อเลือก หรือลากไฟล์มาวางตรงนี้ ไม่ต้องแตกไฟล์ (รับ .gpx .tcx .fit .gz ด้วย)", "note": "ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)", "s2": "ปรับโปสเตอร์", "lTitle": "หัวข้อโปสเตอร์", "lName": "ชื่อบนโปสเตอร์", "lYear": "ปี", "lSize": "ขนาดรูป", "raceHint": "คลิกเพื่อเลือกว่าครั้งไหนเป็นงานวิ่ง (race) ระบบเดาจากชื่อกิจกรรมไว้ให้ก่อน", "lRn": "ชื่องานและเวลาจบบนโปสเตอร์", "rnHint": "แก้ชื่อและเวลาจบได้ ปล่อยว่างไว้จะใช้ค่าจาก Strava (เวลาจบใช้ moving time)", "cap": "ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง", "dl": "บันทึกเป็น PNG", "dlmsg": "บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้", "phName": "ชื่อของคุณ", "phSearch": "ค้นหาชื่อหรือวันที่ เช่น 17/10, Oct, 2026-10-17", "alt": "โปสเตอร์วิ่งประจำปี", "noDecomp": "เบราว์เซอร์นี้แตกไฟล์ไม่ได้ ลองใช้ Chrome หรือ Safari เวอร์ชันใหม่", "notZip": "{0} ไม่ใช่ไฟล์ ZIP", "zipUnsup": "ZIP แบบนี้ยังไม่รองรับ", "fitBad": "FIT ไม่ถูกต้อง", "opening": "กำลังเปิดไฟล์…", "noRunFiles": "ไม่เจอไฟล์กิจกรรมวิ่ง ลองเลือกไฟล์ ZIP ที่ได้จาก Strava", "reading": "กำลังอ่านกิจกรรม {0} / {1}", "noRuns": "อ่านไฟล์ได้แต่ไม่เจอกิจกรรมวิ่ง", "found": "เจอการวิ่งทั้งหมด {0} ครั้ง", "bad": " (อ่านไม่ได้ {0} ไฟล์)", "readFail": "อ่านไฟล์ไม่ได้", "empty": "ไม่มีกิจกรรม", "ariaName": "ชื่องานวิ่งวันที่ {0}", "ariaTime": "เวลาจบวันที่ {0}", "saved": "บันทึกแล้ว", "declined": "ยกเลิกการบันทึก", "saveFail": "บันทึกไม่ได้ ลองกดค้างที่รูปแล้วเลือกบันทึกรูปแทน", "copy": "Copy รูป", "copied": "คัดลอกแล้ว เปิด IG Story แล้วกดวางได้เลย", "copyFail": "คัดลอกไม่ได้ ลองกดบันทึกเป็น PNG แทน", "tipClear": "Transparent: กด Copy รูป แล้วไปวางใน IG Story เป็น sticker ทับรูปของคุณ รูปมืดใช้ตัวหนังสือขาว รูปสว่าง (ฟ้า, ทะเล, หิมะ) ใช้ดำ ถ้ารูปมีทั้งสว่างและมืดใช้ส้ม", "themeHint": "เลือก \u003cb>Transparent\u003c/b> ได้รูปพื้นโปร่งใส เอาไปแปะทับรูปตัวเองใน IG Story ได้เลย", "lInk": "สีตัวหนังสือ \u003cspan style=\"font-weight:400;color:var(--mut)\">· รูปมืดใช้ขาว รูปสว่างใช้ดำ สว่างแค่บางส่วนใช้ส้ม\u003c/span>", "inkLight": "ขาว", "inkDark": "ดำ", "inkOrange": "ส้ม", "contact": "พบปัญหา หรืออยากได้ฟีเจอร์อะไรเพิ่ม ให้ DM มาได้เลย", "notice": "\u003cb>แจ้งเตือน\u003c/b>บางคนอาจเจอลิงก์ archive ของ Strava ขึ้น \u003ccode>InvalidAccessKeyId\u003c/code> ไม่ได้เกิดจากเว็บนี้ แจ้งกับทีม Strava ไปแล้วและทาง Strava กำลังตรวจสอบ ระหว่างนี้ Export GPX ทีละกิจกรรมจากเว็บ Strava มาใส่แทนได้", "heroGo": "เลือกไฟล์จาก Strava", "heroDemo": "ดูตัวอย่าง Story", "playT": "ปีนี้ของคุณ แบบ Story", "playP": "ดูทีละใบ แล้วเลือกใบที่ชอบไปลง IG", "playB": "เล่น Story", "sampleTag": "ข้อมูลตัวอย่าง", "share": "แชร์", "saveCard": "บันทึกใบนี้", "pick": "เลือกหลายใบ", "pickBack": "กลับไปดู Story", "selAll": "เลือกทั้งหมด", "selNone": "ไม่เลือกเลย", "shareN": "แชร์ {0} ใบ", "saveN": "บันทึก {0} ใบ", "making": "กำลังทำรูป…", "tapAgain": "รูปพร้อมแล้ว แตะแชร์อีกครั้ง", "cardFail": "ทำรูปไม่สำเร็จ ลองอีกครั้ง", "cardOf": "การ์ดที่ {0} จาก {1}", "prev": "ใบก่อนหน้า", "next": "ใบถัดไป", "pause": "หยุดชั่วคราว", "close": "ปิด", "lLook": "แบบ", "lookPoster": "โปสเตอร์", "lookBib": "บิบ", "lBibOf": "บิบของ", "lBibNo": "เลขบิบ", "phBibNo": "เช่น 1234", "bibYear": "ทั้งปี {0}", "bibHint": "ไม่ใส่เลข จะใช้ระยะรวมทั้งปี หรือเวลาจบของงานนั้นแทน", "lBibCol": "สีบิบ"}, "en": {"sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> in a \u003cb>web browser\u003c/b> (Chrome, Safari) and log in. \u003cb>The Strava app can’t do this\u003c/b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to \u003cb>Settings\u003c/b> and \u003cb>My Account\u003c/b>.", "h3": "Find \u003cb>Download or Delete Your Account\u003c/b> and click \u003cb>Get Started\u003c/b>.", "h4": "Under Download Request, click \u003cb>Request Your Archive\u003c/b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download \u003cb>export_….zip\u003c/b>.", "h6": "Come back here, click \u003cb>Choose your Strava ZIP\u003c/b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick \u003cb>Transparent\u003c/b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange", "contact": "Found a bug or want a new feature? Just DM us.", "notice": "\u003cb>Heads up\u003c/b>Some people may see \u003ccode>InvalidAccessKeyId\u003c/code> when opening Strava’s archive link. It isn’t caused by this site. We’ve reported it to Strava and their team is looking into it. In the meantime, you can export activities one by one as GPX from strava.com and add those files here.", "heroGo": "Choose your Strava file", "heroDemo": "See a sample Story", "playT": "Your year as a Story", "playP": "Go card by card, then share your favourites to IG.", "playB": "Play Story", "sampleTag": "Sample data", "share": "Share", "saveCard": "Save this card", "pick": "Pick several", "pickBack": "Back to Story", "selAll": "Select all", "selNone": "Select none", "shareN": "Share {0} cards", "saveN": "Save {0} cards", "making": "Making your images…", "tapAgain": "Ready. Tap Share again.", "cardFail": "That didn’t work. Please try again.", "cardOf": "Card {0} of {1}", "prev": "Previous card", "next": "Next card", "pause": "Pause", "close": "Close", "lLook": "Style", "lookPoster": "Poster", "lookBib": "Bib", "lBibOf": "Bib for", "lBibNo": "Bib number", "phBibNo": "e.g. 1234", "bibYear": "All of {0}", "bibHint": "Leave the number empty to use your total distance, or your finish time for a race.", "lBibCol": "Bib colour"}};
+const L={"th": {"sub": "ใส่ไฟล์ ZIP จาก Strava แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งทั้งปี", "s1": "ไฟล์จาก Strava", "how": "ยังไม่มีไฟล์? วิธีโหลดจาก Strava", "h1": "เปิด \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> ใน\u003cb>เบราว์เซอร์\u003c/b> (Chrome, Safari) แล้วล็อกอิน \u003cb>ทำในแอป Strava ไม่ได้\u003c/b> เพราะเมนูนี้มีแค่บนเว็บ บนมือถือถ้ากดลิงก์แล้วเด้งเข้าแอป ให้กดค้างที่ลิงก์แล้วเลือกเปิดในเบราว์เซอร์", "h2": "กดรูปโปรไฟล์มุมขวาบน แล้วไปที่ \u003cb>Settings\u003c/b> และ \u003cb>My Account\u003c/b>", "h3": "หาหัวข้อ \u003cb>Download or Delete Your Account\u003c/b> แล้วกด \u003cb>Get Started\u003c/b>", "h4": "ในส่วน Download Request กด \u003cb>Request Your Archive\u003c/b> \u003cspan class=\"warn\">ห้ามกด Request Account Deletion เพราะเป็นการลบบัญชี\u003c/span>", "h5": "รออีเมลจาก Strava อาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง แล้วกดลิงก์ในอีเมลเพื่อดาวน์โหลดไฟล์ \u003cb>export_….zip\u003c/b>", "h6": "กลับมาหน้านี้ แล้วกด \u003cb>เลือกไฟล์ ZIP จาก Strava\u003c/b> ด้านล่าง เลือกไฟล์นั้นได้เลย ไม่ต้องแตกไฟล์", "howp": "ถ้าไม่เจออีเมล ลองดูในโฟลเดอร์ Spam หรือ Promotions", "dropb": "เลือกไฟล์ ZIP จาก Strava", "drops": "คลิกเพื่อเลือก หรือลากไฟล์มาวางตรงนี้ ไม่ต้องแตกไฟล์ (รับ .gpx .tcx .fit .gz ด้วย)", "note": "ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)", "s2": "ปรับโปสเตอร์", "lTitle": "หัวข้อโปสเตอร์", "lName": "ชื่อบนโปสเตอร์", "lYear": "ปี", "lSize": "ขนาดรูป", "raceHint": "คลิกเพื่อเลือกว่าครั้งไหนเป็นงานวิ่ง (race) ระบบเดาจากชื่อกิจกรรมไว้ให้ก่อน", "lRn": "ชื่องานและเวลาจบบนโปสเตอร์", "rnHint": "แก้ชื่อและเวลาจบได้ ปล่อยว่างไว้จะใช้ค่าจาก Strava (เวลาจบใช้ moving time)", "cap": "ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง", "dl": "บันทึกเป็น PNG", "dlmsg": "บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้", "phName": "ชื่อของคุณ", "phSearch": "ค้นหาชื่อหรือวันที่ เช่น 17/10, Oct, 2026-10-17", "alt": "โปสเตอร์วิ่งประจำปี", "noDecomp": "เบราว์เซอร์นี้แตกไฟล์ไม่ได้ ลองใช้ Chrome หรือ Safari เวอร์ชันใหม่", "notZip": "{0} ไม่ใช่ไฟล์ ZIP", "zipUnsup": "ZIP แบบนี้ยังไม่รองรับ", "fitBad": "FIT ไม่ถูกต้อง", "opening": "กำลังเปิดไฟล์…", "noRunFiles": "ไม่เจอไฟล์กิจกรรมวิ่ง ลองเลือกไฟล์ ZIP ที่ได้จาก Strava", "reading": "กำลังอ่านกิจกรรม {0} / {1}", "noRuns": "อ่านไฟล์ได้แต่ไม่เจอกิจกรรมวิ่ง", "found": "เจอการวิ่งทั้งหมด {0} ครั้ง", "bad": " (อ่านไม่ได้ {0} ไฟล์)", "readFail": "อ่านไฟล์ไม่ได้", "empty": "ไม่มีกิจกรรม", "ariaName": "ชื่องานวิ่งวันที่ {0}", "ariaTime": "เวลาจบวันที่ {0}", "saved": "บันทึกแล้ว", "declined": "ยกเลิกการบันทึก", "saveFail": "บันทึกไม่ได้ ลองกดค้างที่รูปแล้วเลือกบันทึกรูปแทน", "copy": "Copy รูป", "copied": "คัดลอกแล้ว เปิด IG Story แล้วกดวางได้เลย", "copyFail": "คัดลอกไม่ได้ ลองกดบันทึกเป็น PNG แทน", "tipClear": "Transparent: กด Copy รูป แล้วไปวางใน IG Story เป็น sticker ทับรูปของคุณ รูปมืดใช้ตัวหนังสือขาว รูปสว่าง (ฟ้า, ทะเล, หิมะ) ใช้ดำ ถ้ารูปมีทั้งสว่างและมืดใช้ส้ม", "themeHint": "เลือก \u003cb>Transparent\u003c/b> ได้รูปพื้นโปร่งใส เอาไปแปะทับรูปตัวเองใน IG Story ได้เลย", "lInk": "สีตัวหนังสือ \u003cspan style=\"font-weight:400;color:var(--mut)\">· รูปมืดใช้ขาว รูปสว่างใช้ดำ สว่างแค่บางส่วนใช้ส้ม\u003c/span>", "inkLight": "ขาว", "inkDark": "ดำ", "inkOrange": "ส้ม", "contact": "พบปัญหา หรืออยากได้ฟีเจอร์อะไรเพิ่ม ให้ DM มาได้เลย", "notice": "\u003cb>แจ้งเตือน\u003c/b>บางคนอาจเจอลิงก์ archive ของ Strava ขึ้น \u003ccode>InvalidAccessKeyId\u003c/code> ไม่ได้เกิดจากเว็บนี้ แจ้งกับทีม Strava ไปแล้วและทาง Strava กำลังตรวจสอบ ระหว่างนี้ Export GPX ทีละกิจกรรมจากเว็บ Strava มาใส่แทนได้", "heroGo": "เลือกไฟล์จาก Strava", "heroDemo": "ดูตัวอย่าง Story", "playT": "ปีนี้ของคุณ แบบ Story", "playP": "ดูทีละใบ แล้วเลือกใบที่ชอบไปลง IG", "playB": "เล่น Story", "sampleTag": "ข้อมูลตัวอย่าง", "share": "แชร์", "saveCard": "บันทึกใบนี้", "pick": "เลือกหลายใบ", "pickBack": "กลับไปดู Story", "selAll": "เลือกทั้งหมด", "selNone": "ไม่เลือกเลย", "shareN": "แชร์ {0} ใบ", "saveN": "บันทึก {0} ใบ", "making": "กำลังทำรูป…", "tapAgain": "รูปพร้อมแล้ว แตะแชร์อีกครั้ง", "cardFail": "ทำรูปไม่สำเร็จ ลองอีกครั้ง", "cardOf": "การ์ดที่ {0} จาก {1}", "prev": "ใบก่อนหน้า", "next": "ใบถัดไป", "pause": "หยุดชั่วคราว", "close": "ปิด", "lLook": "แบบ", "lookPoster": "โปสเตอร์", "lookBib": "บิบ", "lBibOf": "บิบของ", "lBibNo": "เลขบิบ", "phBibNo": "เช่น 1234", "bibYear": "ทั้งปี {0}", "bibHint": "ไม่ใส่เลข จะใช้ระยะรวมทั้งปี หรือเวลาจบของงานนั้นแทน", "lCol": "สี", "slotMain": "สีหลัก", "slotBg": "พื้นหลัง", "wheelL": "เลือกสีเองจากวงล้อสี", "hexL": "รหัสสี hex", "colReset": "คืนค่าสี", "hexErr": "รหัสสีไม่ถูกต้อง ลองแบบ #FC4C02", "tabsL": "หมวดตัวเลือก", "tabLook": "แบบ", "tabCol": "สี", "tabText": "ข้อความ", "tabRace": "งานแข่ง"}, "en": {"sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> in a \u003cb>web browser\u003c/b> (Chrome, Safari) and log in. \u003cb>The Strava app can’t do this\u003c/b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to \u003cb>Settings\u003c/b> and \u003cb>My Account\u003c/b>.", "h3": "Find \u003cb>Download or Delete Your Account\u003c/b> and click \u003cb>Get Started\u003c/b>.", "h4": "Under Download Request, click \u003cb>Request Your Archive\u003c/b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download \u003cb>export_….zip\u003c/b>.", "h6": "Come back here, click \u003cb>Choose your Strava ZIP\u003c/b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick \u003cb>Transparent\u003c/b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange", "contact": "Found a bug or want a new feature? Just DM us.", "notice": "\u003cb>Heads up\u003c/b>Some people may see \u003ccode>InvalidAccessKeyId\u003c/code> when opening Strava’s archive link. It isn’t caused by this site. We’ve reported it to Strava and their team is looking into it. In the meantime, you can export activities one by one as GPX from strava.com and add those files here.", "heroGo": "Choose your Strava file", "heroDemo": "See a sample Story", "playT": "Your year as a Story", "playP": "Go card by card, then share your favourites to IG.", "playB": "Play Story", "sampleTag": "Sample data", "share": "Share", "saveCard": "Save this card", "pick": "Pick several", "pickBack": "Back to Story", "selAll": "Select all", "selNone": "Select none", "shareN": "Share {0} cards", "saveN": "Save {0} cards", "making": "Making your images…", "tapAgain": "Ready. Tap Share again.", "cardFail": "That didn’t work. Please try again.", "cardOf": "Card {0} of {1}", "prev": "Previous card", "next": "Next card", "pause": "Pause", "close": "Close", "lLook": "Style", "lookPoster": "Poster", "lookBib": "Bib", "lBibOf": "Bib for", "lBibNo": "Bib number", "phBibNo": "e.g. 1234", "bibYear": "All of {0}", "bibHint": "Leave the number empty to use your total distance, or your finish time for a race.", "lCol": "Colours", "slotMain": "Main", "slotBg": "Background", "wheelL": "Pick any colour", "hexL": "Hex colour code", "colReset": "Reset", "hexErr": "That code doesn’t work. Try something like #FC4C02.", "tabsL": "Option groups", "tabLook": "Style", "tabCol": "Colour", "tabText": "Text", "tabRace": "Races"}};
 let lang='th';try{lang=localStorage.getItem('poster-lang')||((navigator.language||'').toLowerCase().startsWith('th')?'th':'en')}catch(e){}
 const t=(k,...a)=>(L[lang][k]??L.th[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const E=(k,...a)=>Object.assign(new Error(k),{k,a});
@@ -540,7 +583,7 @@ async function load(files){
   $('#year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
   $('#year').value=ys.includes(cur)?cur:ys.includes(2026)?2026:ys[0];
   {const n=runs.length,b=bad;status(()=>t('found',n)+(b?t('bad',b):''))}
-  $('#cap').hidden=true;$('#howto').open=false;pulse=true;$('.cta button').dataset.i='playB';$('.cta button').textContent=t('playB');list();render();$('#s-play').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});
+  $('#cap').hidden=true;$('#howto').open=false;$('main').classList.add('loaded');pulse=true;$('.cta button').dataset.i='playB';$('.cta button').textContent=t('playB');list();render();$('#s-play').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});
  }catch(e){prog(null);status(()=>e.k?t(e.k,...(e.a||[])):(e.message||t('readFail')),true)}
 }
 
@@ -625,14 +668,13 @@ function draw(list,year,name,th,cv=$('#cv'),sz=size){
 let ink='light';try{ink=localStorage.getItem('poster-ink')||'light'}catch(e){}
 const INKS={dark:{ink:'#111111',mut:'#111111',bar:'#111111',route:'#f04800',rd:'#e04400',gl:'rgba(0,0,0,.4)'},
  orange:{ink:'#fc4c02',mut:'#fc4c02',bar:'#fc4c02',route:'#fc4c02',rd:'#fc4c02',gl:'rgba(252,76,2,.5)'}};
-function curTheme(){const th=THEMES[theme];return th.clear&&INKS[ink]?{...th,...INKS[ink]}:th}
 let rq=0,lastBlob=null,pulse=false;
 async function render(){
  const id=++rq;
  try{await Promise.all(['800 112px Inter','700 40px Inter','300 22px Inter','300 19px "Noto Sans Thai"',...(look==='bib'?['400 100px Anton','700 40px "Noto Sans Thai"']:[])].map(f=>document.fonts.load(f)))}catch(e){}
  if(id!==rq)return;
  const year=+$('#year').value,list=data().filter(r=>r.date.getFullYear()===year);
- bibBox(list);if(look==='bib')drawBib(list,year,$('#name').value.trim());else draw(list,year,$('#name').value.trim(),curTheme());
+ bibBox(list);syncCols();if(look==='bib')drawBib(list,year,$('#name').value.trim());else draw(list,year,$('#name').value.trim(),curTheme());
  const light=THEMES[theme].clear&&(ink!=='light'&&look!=='bib');
  $('#out').style.aspectRatio=W+'/'+H;$('#out').classList.toggle('chk',!!THEMES[theme].clear&&!light);$('#out').classList.toggle('chkl',!!light);$('#inkbox').hidden=!THEMES[theme].clear||look==='bib';$('#cliptip').hidden=!THEMES[theme].clear;$('#cv').toBlob(b=>{if(id!==rq||!b)return;if(lastUrl)URL.revokeObjectURL(lastUrl);lastBlob=b;lastUrl=URL.createObjectURL(b);$('#out').src=lastUrl;if(pulse&&!calm)$('#out').animate([{opacity:.25,transform:'scale(.965)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.9,.2,1)'});pulse=false},'image/png');fan();
 }
@@ -796,7 +838,7 @@ function buildDeck(){
   txt(c,ty.why+'.',MX,1530,46,OR,{w:700,ms,d:760});txt(c,`Your average run is ${fmt(km/L.length,1)} km.`,MX,1602,42,BK,{w:400,ms,d:850});foot(c,'#6b6b6b',year,ms)}});
  /* 7 the poster itself */
  let po=null;D.push({id:'poster',paint(c,ms){base(c,BK);
-  if(!po){po=document.createElement('canvas');const a=W,b=H,th=THEMES[theme].clear?THEMES.black:THEMES[theme];draw(L,year,$('#name').value.trim(),th,po,'story');W=a;H=b}
+  if(!po){po=document.createElement('canvas');const a=W,b=H,th=THEMES[theme].clear?THEMES.black:curTheme('poster');draw(L,year,$('#name').value.trim(),th,po,'story');W=a;H=b}
   const p=io3(ms/1300),z=1.12-.12*at(ms,0,1800);c.save();c.beginPath();c.rect(0,CH*(1-p),CW,CH*p);c.clip();c.translate(CW/2,CH/2);c.scale(z,z);c.drawImage(po,-CW/2,-CH/2);c.restore()}});
  return D;
 }
@@ -893,8 +935,38 @@ function drift(cv,{gap,lw,min,max}){
 drift($('#bgHero'),{gap:190,lw:2.2,min:90,max:190});drift($('#bgPage'),{gap:300,lw:2,min:130,max:260});
 if(!calm){let last=0;const tick=now=>{requestAnimationFrame(tick);if(now-last<30||document.hidden||$('#story').open)return;last=now;for(const o of drifts)if(o.on)o.draw(now)};requestAnimationFrame(tick)}
 
+/* ---------- colours: a main and a background colour per style, over the chosen theme ---------- */
+const PAL={main:['#fc4c02','#e6261f','#a8152f','#ffbcd7','#ff4f9a','#7b4dff','#2f8fe8','#93e3e4','#1f9d6b','#e4ff57','#ffc928','#2b2b2b'],
+ bg:['#000000','#101418','#1b2a4a','#3a0d18','#12372a','#d2492f','#ffffff','#f6f4ef','#ffe3ee','#dff3f4','#e9f7c8','#e6defa']};
+let cols={poster:{},bib:{}},slot='main',shBase='';
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(h,k,p)=>{const a=rgb(h),b=rgb(k);return'#'+a.map((v,i)=>Math.round(v+(b[i]-v)*p).toString(16).padStart(2,'0')).join('')};
+const lum=h=>{const[r,g,b]=rgb(h).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return.2126*r+.7152*g+.0722*b};
+const ctr=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const inkOn=h=>ctr(h,'#ffffff')>=ctr(h,'#141414')?'#ffffff':'#141414';
+const hexOf=s=>{let v=s.trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{3}$/.test(v))v=v.replace(/./g,'$&$&');return/^[0-9a-f]{6}$/.test(v)?'#'+v:''};
+const bibK=h=>{const p=Object.values(BIBC).find(k=>k.a===h);if(p)return p;const lt=ctr(h,'#ffffff')<2.6;let l=h;for(let i=1;ctr(l,'#ffffff')<3&&i<12;i++)l=mix(h,'#000000',i*.07);
+ return{a:h,b:mix(h,'#000000',lt?.16:.35),t:mix(h,'#ffffff',.8),on:lt?mix(h,'#000000',.85):'',l}};
+function curTheme(lk=look){let th=THEMES[theme];if(th.clear&&INKS[ink])th={...th,...INKS[ink]};const o=cols[lk];if(!o.main&&!o.bg)return th;
+ const m=o.main||th.acc,n={...th,acc:m,ha:1,rs:ctr(m,'#ffffff')<2?'#141414':'#ffffff'};
+ if(th.clear)return{...n,route:o.main||th.route,rd:o.main||th.rd};
+ if(o.bg){const i=inkOn(o.bg);Object.assign(n,{bg:o.bg,ink:i,bar:i,mut:mix(i,o.bg,.36),route:m,gbg:'',gl:''})}else if(th.route===th.acc)n.route=m;
+ if(!n.gbg&&ctr(n.route,n.bg)<1.5)n.route=n.ink;n.rd=ctr(m,n.bg)<2.6?n.ink:m;return n}
+const colNow=s=>cols[look][s]||(s==='bg'?(THEMES[theme].clear?'#000000':THEMES[theme].bg):look==='bib'?BIBC[BIBT[theme]].a:THEMES[theme].acc);
+const shades=h=>[...[.66,.45,.24].map(p=>mix(h,'#000000',p)),h,...[.24,.44,.62,.8].map(p=>mix(h,'#ffffff',p))];
+function setCol(h){cols[look][slot]=h;clearTimeout(nt);nt=setTimeout(render,60)}
+function syncCols(){
+ const cl=!!THEMES[theme].clear;if(cl)slot='main';const cur=colNow(slot);if(!shBase||!shades(shBase).includes(cur))shBase=cur;
+ for(const b of $('#slots').children){b.setAttribute('aria-pressed',b.dataset.s===slot);b.firstElementChild.style.background=colNow(b.dataset.s);b.hidden=cl&&b.dataset.s==='bg'}
+ const btn=h=>`<button type="button" data-h="${h}" aria-label="${h}" aria-pressed="${h===cur}" style="background:${h};color:${inkOn(h)}"></button>`;
+ const put=(id,l)=>{const el=$(id),k=l.join();if(el.dataset.k!==k){el.innerHTML=l.map(btn).join('');el.dataset.k=k}else for(const b of el.children)b.setAttribute('aria-pressed',b.dataset.h===cur)};
+ put('#pal',PAL[slot]);put('#shades',shades(shBase));
+ if(document.activeElement!==$('#hex')){$('#hex').value=cur.toUpperCase();$('#hex').removeAttribute('aria-invalid');$('#hexErr').hidden=true}
+ $('#wheel').value=cur;$('#colReset').hidden=!cols[look].main&&!cols[look].bg;
+}
+
 /* ---------- bib: the poster as a race bib, for the whole year or one race ---------- */
-let look='poster',bibOf='year',bibs={},bibCol='';try{bibs=JSON.parse(localStorage.getItem('poster-bibs')||'{}')}catch(e){}
+let look='poster',bibOf='year',bibs={};try{bibs=JSON.parse(localStorage.getItem('poster-bibs')||'{}')}catch(e){}
 /* a: header colour, b: other end of its gradient, t: pale foot; light headers add on: dark text, l: a route colour that shows on white */
 const BIBC={orange:{n:'Orange',a:'#fc4c02',b:'#c93400',t:'#ffd9c8'},red:{n:'Red',a:'#e6261f',b:'#a80f12',t:'#ffd5d2'},blue:{n:'Blue',a:'#2f8fe8',b:'#1546b8',t:'#bfe3fb'},black:{n:'Black',a:'#2b2b2b',b:'#0b0b0b',t:'#e3e3e3',l:'#111111'},
  aqua:{n:'Aqua',a:'#93e3e4',b:'#45bccb',t:'#dbf6f6',on:'#0a2b30',l:'#1597a8'},lime:{n:'Lime',a:'#e4ff57',b:'#b6ea1c',t:'#f3ffc4',on:'#1a2400',l:'#739b00'},pink:{n:'Pink',a:'#ffbcd7',b:'#ff86b6',t:'#ffe6f0',on:'#3d0a20',l:'#ec4a8c'},cherry:{n:'Cherry',a:'#a8152f',b:'#5a0919',t:'#f4d3d9'}};
@@ -903,10 +975,10 @@ const bibRace=L=>bibOf==='year'?null:L.find(r=>String(+r.date)===bibOf&&isRace(r
 const bibKey=r=>r?String(+r.date):'y'+$('#year').value;
 function fitShape(c,s,cx,cy,mw,mh){const xs=s.map(p=>p[0]),ys=s.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),z=Math.min(mw/Math.max(.05,x1-x0),mh/Math.max(.05,y1-y0));trace(c,s,cx-(x0+x1)/2*z,cy-(y0+y1)/2*z,z,0,1)}
 function drawBib(list,year,name,cv=$('#cv'),sz=size){
- const S=SIZES[sz],th=THEMES[theme],kn=BIBC[bibCol]?bibCol:BIBT[theme],K=BIBC[kn],F='Inter,"Noto Sans Thai",sans-serif',FC='Anton,Inter,"Noto Sans Thai",sans-serif',INK='#111111',ON=K.on||'#ffffff';
+ const S=SIZES[sz],th=THEMES[theme],K=bibK(cols.bib.main||BIBC[BIBT[theme]].a),BG=cols.bib.bg||th.bg,F='Inter,"Noto Sans Thai",sans-serif',FC='Anton,Inter,"Noto Sans Thai",sans-serif',INK='#111111',ON=K.on||'#ffffff';
  W=S.w;H=S.h;cv.width=W;cv.height=H;const out=cv.getContext('2d'),R=bibRace(list),G=list.filter(r=>r.shape);
- if(!th.clear){out.fillStyle=th.bg;out.fillRect(0,0,W,H);
-  if(G.length){out.strokeStyle=theme==='black'&&kn!=='black'?K.a:th.route;out.lineWidth=2.4;out.lineJoin=out.lineCap='round';out.globalAlpha=.55;const q=W/7,ny=Math.ceil(H/q),oy=(H-ny*q)/2;
+ if(!th.clear){out.fillStyle=BG;out.fillRect(0,0,W,H);
+  if(G.length){const wl=cols.bib.bg||theme==='black'?K.a:th.route;out.strokeStyle=ctr(wl,BG)>=1.5?wl:ctr(th.route,BG)>=1.5?th.route:inkOn(BG);out.lineWidth=2.4;out.lineJoin=out.lineCap='round';out.globalAlpha=.55;const q=W/7,ny=Math.ceil(H/q),oy=(H-ny*q)/2;
    for(let y=0;y<ny;y++)for(let x=0;x<7;x++)trace(out,G[(y*7+x)%G.length].shape,x*q+24,oy+y*q+24,q-48,0,1);out.globalAlpha=1}}
  const w=1000,h=R?900:sz==='square'?960:sz==='story'?1080:1010,X=(W-w)/2,Y=(H-h)/2,o=document.createElement('canvas');o.width=w;o.height=h;
  const c=o.getContext('2d'),band=270,foot=165,q=12,mid=h-band-foot;c.lineJoin=c.lineCap='round';
@@ -950,12 +1022,12 @@ function drawBib(list,year,name,cv=$('#cv'),sz=size){
  c.save();c.translate(cx0+116,fy+82);c.fillStyle='#ffffff';c.beginPath();[[-11,-30],[-34,-18],[-27,3],[-18,-1],[-18,32],[18,32],[18,-1],[27,3],[34,-18],[11,-30]].forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.quadraticCurveTo(0,-14,-11,-30);c.closePath();c.fill();c.stroke();c.restore();
  /* punched holes */
  c.globalCompositeOperation='destination-out';[[40,40],[w-40,40],[40,h-40],[w-40,h-40]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,13,0,7);c.fill()});
- if(theme==='paper'){box(out,X,Y,w,h,q);out.strokeStyle='#cfcac0';out.lineWidth=3;out.stroke()}
+ if(!th.clear&&ctr(BG,'#ffffff')<1.25){box(out,X,Y,w,h,q);out.strokeStyle='#cfcac0';out.lineWidth=3;out.stroke()}
  out.drawImage(o,X,Y);
 }
 const runnerName=L=>L.length?runnerType(L).name:'';
 function bibBox(list){
- $('#bibbox').hidden=look!=='bib';if(look!=='bib')return;for(const x of $('#bibCols').children)x.setAttribute('aria-pressed',x.dataset.c===(bibCol||BIBT[theme]));const s=$('#bibOf'),L=list.filter(isRace);if(!bibRace(list))bibOf='year';
+ $('#bibbox').hidden=look!=='bib';if(look!=='bib')return;const s=$('#bibOf'),L=list.filter(isRace);if(!bibRace(list))bibOf='year';
  s.innerHTML=`<option value="year">${esc(t('bibYear',$('#year').value))}</option>`+L.map(r=>`<option value="${+r.date}">${dm(r.date)} ${esc(rname(r)||'Race')}</option>`).join('');s.value=bibOf;
  const v=bibs[bibKey(bibRace(list))]||'';if(document.activeElement!==$('#bibNo'))$('#bibNo').value=v;
 }
@@ -968,12 +1040,25 @@ $('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 for(const x of $('#inks').children)x.setAttribute('aria-pressed',x.dataset.ink===ink);
 $('#inks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ink=b.dataset.ink;pulse=true;try{localStorage.setItem('poster-ink',ink)}catch(x){}
  for(const x of $('#inks').children)x.setAttribute('aria-pressed',x===b);render()});
-$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;pulse=true;
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;cols[look]={};shBase='';pulse=true;
  for(const x of $('#themes').children)x.setAttribute('aria-pressed',x===b);render()});
-$('#looks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;look=b.dataset.look;pulse=true;
+$('#looks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;look=b.dataset.look;shBase='';pulse=true;
  for(const x of $('#looks').children)x.setAttribute('aria-pressed',x===b);render()});
-$('#bibCols').innerHTML=Object.entries(BIBC).map(([k,v])=>`<button type="button" data-c="${k}" ><i style="background:${v.a}"></i>${v.n}</button>`).join('');
-$('#bibCols').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bibCol=b.dataset.c;pulse=true;render()});
+if(innerWidth<1000)$('#howto').open=false;
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('main').dataset.tab=b.dataset.tab;for(const x of $('#tabs').children)x.setAttribute('aria-pressed',x===b);
+ const y=$('#s-play').getBoundingClientRect().bottom+scrollY+16;scrollTo({top:y,behavior:calm||scrollY>y?'auto':'smooth'})});
+/* the keyboard covers half a phone, so the picture scrolls away while someone types */
+$('main').addEventListener('focusin',e=>{if(e.target.matches('input[type=text]'))$('main').classList.add('typing')});
+$('main').addEventListener('focusout',()=>$('main').classList.remove('typing'));
+new MutationObserver(()=>$('#dlmsg').classList.toggle('def',$('#dlmsg').textContent===t('dlmsg'))).observe($('#dlmsg'),{childList:true});
+$('#slots').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;slot=b.dataset.s;shBase='';syncCols()});
+$('#pal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;shBase=b.dataset.h;setCol(b.dataset.h)});
+$('#shades').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCol(b.dataset.h)});
+$('#wheel').addEventListener('input',e=>setCol(e.target.value.toLowerCase()));
+$('#hex').addEventListener('input',e=>{const h=hexOf(e.target.value);if(h){e.target.removeAttribute('aria-invalid');$('#hexErr').hidden=true;setCol(h)}});
+$('#hex').addEventListener('change',e=>{const bad=!hexOf(e.target.value);e.target.setAttribute('aria-invalid',bad);$('#hexErr').hidden=!bad});
+$('#hex').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#colReset').addEventListener('click',()=>{cols[look]={};shBase='';pulse=true;render()});
 $('#bibOf').addEventListener('change',e=>{bibOf=e.target.value;$('#bibNo').value=bibs[bibOf==='year'?'y'+$('#year').value:bibOf]||'';pulse=true;render()});
 $('#bibNo').addEventListener('input',e=>{const v=e.target.value.trim(),k=bibOf==='year'?'y'+$('#year').value:bibOf;if(v)bibs[k]=v;else delete bibs[k];try{localStorage.setItem('poster-bibs',JSON.stringify(bibs))}catch(x){}clearTimeout(nt);nt=setTimeout(render,200)});
 $('#year').addEventListener('change',()=>{list();render()});
