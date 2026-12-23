@@ -37,15 +37,28 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 </style>
 </head>
 <body>
+<canvas id="bgPage" aria-hidden="true"></canvas>
 <style>
-header{background:var(--red);color:#fff7f0}
-header>div{max-width:1320px;margin:auto;padding:22px 20px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
-header h1{font-size:clamp(28px,4vw,40px);font-weight:800}
-header p{margin:0;opacity:.92;flex:1 1 300px;text-wrap:balance}
-@media(max-width:700px){header .lang{order:1}header p{order:2;flex-basis:100%}}
-.lang{margin-left:auto;display:flex;border:1px solid rgba(255,247,240,.6);border-radius:22px;overflow:hidden;align-self:center}
-.lang button{height:38px;min-width:52px;padding:0 14px;border:0;background:none;color:#fff7f0;font-weight:700;cursor:pointer;font-size:15px}
-.lang button[aria-pressed=true]{background:#fff7f0;color:var(--red)}
+#bgPage{position:fixed;inset:0;width:100%;height:100lvh;z-index:-1;color:var(--line);pointer-events:none}
+header{background:var(--red);color:#fff7f0;position:relative;overflow:hidden;isolation:isolate}
+#bgHero{position:absolute;inset:0;width:100%;height:100%;z-index:-1;color:rgba(255,247,240,.2)}
+@media(min-width:900px){#bgHero{color:rgba(255,247,240,.38);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.25) 38%,#000 60%);mask-image:linear-gradient(90deg,rgba(0,0,0,.25) 38%,#000 60%)}}
+header>div{max-width:1320px;margin:auto;padding:26px 20px 34px;display:grid;gap:10px;justify-items:start}
+header h1{font-size:clamp(46px,9vw,92px);font-weight:800;letter-spacing:-.03em;line-height:.95;margin-top:26px}
+header h1 span{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.04em .04em .12em 0}
+header h1 b{display:inline-block;font-weight:inherit;animation:up .9s cubic-bezier(.2,.9,.2,1) both}
+header h1 span+span b{animation-delay:.09s}
+header p{margin:0;font-size:clamp(17px,2vw,21px);max-width:44ch;text-wrap:balance;animation:rise .8s .25s cubic-bezier(.2,.9,.2,1) both}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;animation:rise .8s .35s cubic-bezier(.2,.9,.2,1) both}
+.cta label,.cta button{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:26px;font-weight:700;font-size:17px;cursor:pointer;border:0;transition:transform .18s}
+.cta label{background:#fff7f0;color:#8f2616}.cta button{background:#140a07;color:#fff7f0}
+.cta label:hover,.cta button:hover{transform:translateY(-2px)}.cta label:active,.cta button:active{transform:scale(.97)}
+.lang{justify-self:end;display:flex;border:1px solid rgba(255,247,240,.6);border-radius:22px;overflow:hidden;background:var(--red)}
+.lang button{height:44px;min-width:54px;padding:0 14px;border:0;background:none;color:#fff7f0;font-weight:700;cursor:pointer;font-size:15px}
+.lang button[aria-pressed=true]{background:#fff7f0;color:#8f2616}
+@media(min-width:700px){header>div{padding:26px 20px 44px}header .lang{margin-bottom:-44px}}
+@keyframes up{from{transform:translateY(110%)}to{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 </style>
 <style>
 .notice{display:flex;align-items:center;background:#111;color:#fff;font-size:15px;min-height:44px}
@@ -60,18 +73,21 @@ header p{margin:0;opacity:.92;flex:1 1 300px;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){.notice .mq{white-space:normal;padding:8px 0 8px 16px}.notice .mqt span+span{display:none}.notice .mqt span{padding-right:0}}
 </style>
 <div class="notice" id="notice" role="status"><div class="mq"><div class="mqt"><span data-i="notice"></span><span aria-hidden="true" data-i="notice"></span></div></div><button type="button" id="noticeX" aria-label="Close">×</button></div>
-<header><div>
-<h1>Running Recap</h1>
-<p data-i="sub">ใส่ไฟล์ ZIP จาก Strava แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งทั้งปี</p>
+<header><canvas id="bgHero" aria-hidden="true"></canvas><div>
 <div class="lang" role="group" aria-label="Language"><button type="button" data-l="th" aria-pressed="true">ไทย</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+<h1 aria-label="Running Recap"><span aria-hidden="true"><b>Running</b></span> <span aria-hidden="true"><b>Recap</b></span></h1>
+<p data-i="sub"></p>
+<div class="cta"><label for="file" data-i="heroGo"></label><button type="button" data-play data-i="heroDemo"></button></div>
 </div></header>
 
 <style>
-main{max-width:1320px;margin:auto;padding:20px 20px 48px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"data" "poster" "opts" "race"}
-@media(min-width:1000px){main{grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-areas:"data poster" "opts poster" "race poster";grid-template-rows:auto auto 1fr;gap:16px 28px}}
+main{max-width:1320px;margin:auto;padding:20px 20px 48px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"data" "play" "poster" "opts" "race"}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,420px) minmax(0,1fr);grid-template-areas:"data poster" "play poster" "opts poster" "race poster";grid-template-rows:auto auto auto 1fr;gap:16px 28px}}
 .panel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
 .panel h2{font-size:18px;font-weight:800;display:flex;align-items:center;gap:10px;margin:0 0 14px}
 .panel h2 i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px}
+.panel,.poster{animation:rise .8s cubic-bezier(.2,.9,.2,1) both}#s-play{animation-delay:.08s}#s-opts{animation-delay:.14s}#s-race{animation-delay:.2s}
+.drop:hover b{transform:translateY(-2px)}.drop b{transition:transform .18s}
 #s-data{grid-area:data}#s-opts{grid-area:opts}#s-race{grid-area:race}
 .how{border:1px solid var(--line);border-radius:12px;margin-bottom:14px;background:var(--bg)}
 .how summary{cursor:pointer;padding:12px 14px;font-weight:700;min-height:44px;list-style-position:inside}
@@ -157,6 +173,23 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 <p class="note" data-i="note">ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)</p>
 </section>
 
+<style>
+#s-play{grid-area:play;background:#0b0b0b;color:#fff;border-radius:16px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 168px;align-items:center;gap:8px;padding:20px 0 20px 20px;animation:rise .8s .08s cubic-bezier(.2,.9,.2,1) both}
+#s-play h2{font-size:24px;font-weight:800;text-wrap:balance}
+#s-play p{margin:8px 0 16px;font-size:15px;color:#cfcfcf}
+#s-play button{min-height:48px;padding:0 24px;border:0;border-radius:24px;background:#fc4c02;color:#140a07;font-weight:800;cursor:pointer;transition:transform .18s}
+#s-play button:hover{transform:translateY(-2px)}#s-play button:active{transform:scale(.97)}
+#fan{position:relative;height:196px}
+#fan canvas{position:absolute;left:50%;top:50%;width:94px;height:167px;margin:-84px 0 0 -47px;border-radius:9px;background:#222;outline:1px solid rgba(255,255,255,.16);animation:sway 6s ease-in-out infinite alternate}
+#fan canvas:nth-child(1){--r:-13deg;--x:-34px}#fan canvas:nth-child(2){--r:0deg;--x:0px;z-index:1;animation-delay:-2s}#fan canvas:nth-child(3){--r:13deg;--x:34px;animation-delay:-4s}
+@keyframes sway{from{transform:translate(var(--x),5px) rotate(var(--r))}to{transform:translate(calc(var(--x)*1.12),-5px) rotate(calc(var(--r)*1.15))}}
+@media (prefers-reduced-motion:reduce){#fan canvas{transform:translate(var(--x),0) rotate(var(--r))}}
+</style>
+<section id="s-play">
+<div><h2 data-i="playT"></h2><p data-i="playP"></p><button type="button" data-play data-i="playB"></button></div>
+<div id="fan" aria-hidden="true"><canvas width="282" height="501"></canvas><canvas width="282" height="501"></canvas><canvas width="282" height="501"></canvas></div>
+</section>
+
 <section class="panel" id="s-opts">
 <h2><i>2</i><span data-i="s2">ปรับโปสเตอร์</span></h2>
 <div class="grid2">
@@ -184,21 +217,21 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 .poster{grid-area:poster;display:grid;gap:12px;justify-items:center;align-content:start}
 .poster img{width:100%;max-width:560px;aspect-ratio:4/5;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.22);background:var(--card)}
 @media(min-width:1000px){
-.poster{position:sticky;top:16px;align-self:start;background:var(--card);border-radius:16px;padding:24px;min-height:calc(100vh - 32px)}
+.poster{position:sticky;top:16px;align-self:start;padding:24px;min-height:calc(100vh - 32px)}
 .poster img{width:auto;max-width:100%;height:calc(100vh - 170px);min-height:420px;max-height:1350px}}
-.poster small{color:var(--mut);font-size:14px;text-align:center}
+.poster small{color:var(--mut);font-size:14px;text-align:center;background:var(--bg);border-radius:8px;padding:2px 10px}
 .poster small:empty{display:none}
 .act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .act button{height:48px;padding:0 26px;border-radius:24px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer;font-size:16px}
 .act button:hover{filter:brightness(1.08)}
 .act button[hidden]{display:none}
-.act button.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.act button.ghost{background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 #cliptip{color:var(--red);font-weight:700}
 </style>
 <section class="poster">
 <img id="out" alt="โปสเตอร์วิ่งประจำปี" data-ia="alt">
 <small id="cap" data-i="cap">ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง</small>
-<div class="act"><button id="dl" hidden data-i="dl">บันทึกเป็น PNG</button><button id="cp" class="ghost" hidden data-i="copy">Copy รูป</button></div>
+<div class="act"><button id="sh" hidden data-i="share"></button><button id="dl" hidden data-i="dl">บันทึกเป็น PNG</button><button id="cp" class="ghost" hidden data-i="copy">Copy รูป</button></div>
 <small id="cliptip" hidden data-i="tipClear"></small>
 <small id="dlmsg" data-i="dlmsg">บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้</small>
 </section>
@@ -214,11 +247,59 @@ footer a:hover{color:var(--red);text-decoration:underline}
 <p style="margin:0" data-i="contact">พบปัญหา หรืออยากได้ฟีเจอร์อะไรเพิ่ม ให้ DM มาได้เลย</p>
 </div></footer>
 <canvas id="cv" width="1080" height="1350" hidden></canvas>
+<style>
+#story{border:0;padding:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:#050505;color:#fff;overflow:hidden}
+#story[open]{animation:pop .38s cubic-bezier(.2,.9,.2,1)}
+#story::backdrop{background:#050505}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+#story [hidden]{display:none!important}
+#stView,#stPick{height:100%;display:flex;flex-direction:column}
+.stbox{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+#stage{position:relative;overflow:hidden;touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@media(min-width:700px){#stage{border-radius:14px}.stbox{margin-top:16px}}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+#stBars{position:absolute;z-index:4;left:12px;right:12px;top:10px;display:flex;gap:4px;pointer-events:none}
+#stBars i{flex:1;height:3px;border-radius:2px;background:rgba(128,128,128,.55);overflow:hidden}
+#stBars b{display:block;height:100%;background:#fff;outline:1px solid rgba(0,0,0,.25);transform:scaleX(0);transform-origin:0 0}
+#stBars.dk i{background:rgba(0,0,0,.18)}#stBars.dk b{background:#0b0b0b;outline:0}
+#stSample{position:absolute;z-index:4;left:50%;top:22px;transform:translateX(-50%);background:#fff;color:#111;font-size:13px;font-weight:700;border-radius:12px;padding:2px 10px;pointer-events:none;white-space:nowrap}
+.stbar{display:flex;gap:8px;justify-content:center;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}
+.stbar button,.sthead button{min-height:46px;padding:0 18px;border-radius:23px;border:1px solid #555;background:#111;color:#fff;font-weight:700;cursor:pointer}
+.stbar .go{background:#fc4c02;border-color:#fc4c02;color:#140a07}
+.stbar button:disabled{opacity:.45;cursor:default}
+.stbar .ic{width:46px;padding:0;display:grid;place-items:center}
+#stPause svg:last-child,#stPause[aria-pressed=true] svg:first-child{display:none}#stPause[aria-pressed=true] svg:last-child{display:block}
+.stmsg{flex-basis:100%;text-align:center;font-size:14px;margin:0}.stmsg:empty{display:none}
+#stPrev,#stNext{display:none;position:absolute;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:1px solid #555;background:#111;color:#fff;cursor:pointer;place-items:center}
+@media(min-width:700px) and (pointer:fine){#stPrev,#stNext{display:grid}}
+#stPrev{left:calc(50% - 44dvh * .78 - 60px)}#stNext{right:calc(50% - 44dvh * .78 - 60px)}
+.sthead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px}
+#stGrid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:4px 12px 16px;grid-auto-rows:max-content;align-content:start;max-width:1100px;width:100%;margin:0 auto}
+#stGrid button{position:relative;border:0;padding:0;background:#1a1a1a;border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .18s}
+#stGrid button:active{transform:scale(.97)}
+#stGrid canvas{width:100%;height:auto;aspect-ratio:9/16;display:block}
+#stGrid i{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.5)}
+#stGrid button[aria-pressed=true]{box-shadow:0 0 0 4px #fff}
+#stGrid button[aria-pressed=true] i{background:#fff}
+#stGrid button[aria-pressed=true] i::after{content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;border:solid #111;border-width:0 3px 3px 0;transform:rotate(42deg)}
+</style>
+<dialog id="story" aria-label="Running Recap Story">
+<div id="stView">
+<div class="stbox"><div id="stage" role="img"><canvas></canvas><canvas></canvas><div id="stBars" aria-hidden="true"></div><span id="stSample" data-i="sampleTag"></span></div>
+<button type="button" id="stPrev" data-il="prev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="stNext" data-il="next"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="stbar"><button type="button" class="ic" id="stPause" aria-pressed="false" data-il="pause"><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg><svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="M4 2l12 7-12 7z"/></svg></button><button type="button" class="go" id="stShare"></button><button type="button" id="stMany" data-i="pick"></button><button type="button" class="ic" data-close data-il="close"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.5"><path d="M3 3l12 12M15 3L3 15"/></svg></button><p class="stmsg" id="stMsg" role="status"></p></div>
+</div>
+<div id="stPick" hidden>
+<div class="sthead"><button type="button" id="stBack" data-i="pickBack"></button><button type="button" id="stAll"></button></div>
+<div id="stGrid"></div>
+<div class="stbar"><button type="button" class="go" id="stGo" disabled></button><button type="button" data-close data-i="close"></button><p class="stmsg" id="pkMsg" role="status"></p></div>
+</div>
+</dialog>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const L={"th": {"sub": "ใส่ไฟล์ ZIP จาก Strava แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งทั้งปี", "s1": "ไฟล์จาก Strava", "how": "ยังไม่มีไฟล์? วิธีโหลดจาก Strava", "h1": "เปิด \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> ใน\u003cb>เบราว์เซอร์\u003c/b> (Chrome, Safari) แล้วล็อกอิน \u003cb>ทำในแอป Strava ไม่ได้\u003c/b> เพราะเมนูนี้มีแค่บนเว็บ บนมือถือถ้ากดลิงก์แล้วเด้งเข้าแอป ให้กดค้างที่ลิงก์แล้วเลือกเปิดในเบราว์เซอร์", "h2": "กดรูปโปรไฟล์มุมขวาบน แล้วไปที่ \u003cb>Settings\u003c/b> และ \u003cb>My Account\u003c/b>", "h3": "หาหัวข้อ \u003cb>Download or Delete Your Account\u003c/b> แล้วกด \u003cb>Get Started\u003c/b>", "h4": "ในส่วน Download Request กด \u003cb>Request Your Archive\u003c/b> \u003cspan class=\"warn\">ห้ามกด Request Account Deletion เพราะเป็นการลบบัญชี\u003c/span>", "h5": "รออีเมลจาก Strava อาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง แล้วกดลิงก์ในอีเมลเพื่อดาวน์โหลดไฟล์ \u003cb>export_….zip\u003c/b>", "h6": "กลับมาหน้านี้ แล้วกด \u003cb>เลือกไฟล์ ZIP จาก Strava\u003c/b> ด้านล่าง เลือกไฟล์นั้นได้เลย ไม่ต้องแตกไฟล์", "howp": "ถ้าไม่เจออีเมล ลองดูในโฟลเดอร์ Spam หรือ Promotions", "dropb": "เลือกไฟล์ ZIP จาก Strava", "drops": "คลิกเพื่อเลือก หรือลากไฟล์มาวางตรงนี้ ไม่ต้องแตกไฟล์ (รับ .gpx .tcx .fit .gz ด้วย)", "note": "ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)", "s2": "ปรับโปสเตอร์", "lTitle": "หัวข้อโปสเตอร์", "lName": "ชื่อบนโปสเตอร์", "lYear": "ปี", "lSize": "ขนาดรูป", "raceHint": "คลิกเพื่อเลือกว่าครั้งไหนเป็นงานวิ่ง (race) ระบบเดาจากชื่อกิจกรรมไว้ให้ก่อน", "lRn": "ชื่องานและเวลาจบบนโปสเตอร์", "rnHint": "แก้ชื่อและเวลาจบได้ ปล่อยว่างไว้จะใช้ค่าจาก Strava (เวลาจบใช้ moving time)", "cap": "ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง", "dl": "บันทึกเป็น PNG", "dlmsg": "บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้", "phName": "ชื่อของคุณ", "phSearch": "ค้นหาชื่อหรือวันที่ เช่น 17/10, Oct, 2026-10-17", "alt": "โปสเตอร์วิ่งประจำปี", "noDecomp": "เบราว์เซอร์นี้แตกไฟล์ไม่ได้ ลองใช้ Chrome หรือ Safari เวอร์ชันใหม่", "notZip": "{0} ไม่ใช่ไฟล์ ZIP", "zipUnsup": "ZIP แบบนี้ยังไม่รองรับ", "fitBad": "FIT ไม่ถูกต้อง", "opening": "กำลังเปิดไฟล์…", "noRunFiles": "ไม่เจอไฟล์กิจกรรมวิ่ง ลองเลือกไฟล์ ZIP ที่ได้จาก Strava", "reading": "กำลังอ่านกิจกรรม {0} / {1}", "noRuns": "อ่านไฟล์ได้แต่ไม่เจอกิจกรรมวิ่ง", "found": "เจอการวิ่งทั้งหมด {0} ครั้ง", "bad": " (อ่านไม่ได้ {0} ไฟล์)", "readFail": "อ่านไฟล์ไม่ได้", "empty": "ไม่มีกิจกรรม", "ariaName": "ชื่องานวิ่งวันที่ {0}", "ariaTime": "เวลาจบวันที่ {0}", "saved": "บันทึกแล้ว", "declined": "ยกเลิกการบันทึก", "saveFail": "บันทึกไม่ได้ ลองกดค้างที่รูปแล้วเลือกบันทึกรูปแทน", "copy": "Copy รูป", "copied": "คัดลอกแล้ว เปิด IG Story แล้วกดวางได้เลย", "copyFail": "คัดลอกไม่ได้ ลองกดบันทึกเป็น PNG แทน", "tipClear": "Transparent: กด Copy รูป แล้วไปวางใน IG Story เป็น sticker ทับรูปของคุณ รูปมืดใช้ตัวหนังสือขาว รูปสว่าง (ฟ้า, ทะเล, หิมะ) ใช้ดำ ถ้ารูปมีทั้งสว่างและมืดใช้ส้ม", "themeHint": "เลือก \u003cb>Transparent\u003c/b> ได้รูปพื้นโปร่งใส เอาไปแปะทับรูปตัวเองใน IG Story ได้เลย", "lInk": "สีตัวหนังสือ \u003cspan style=\"font-weight:400;color:var(--mut)\">· รูปมืดใช้ขาว รูปสว่างใช้ดำ สว่างแค่บางส่วนใช้ส้ม\u003c/span>", "inkLight": "ขาว", "inkDark": "ดำ", "inkOrange": "ส้ม", "contact": "พบปัญหา หรืออยากได้ฟีเจอร์อะไรเพิ่ม ให้ DM มาได้เลย", "notice": "\u003cb>แจ้งเตือน\u003c/b>บางคนอาจเจอลิงก์ archive ของ Strava ขึ้น \u003ccode>InvalidAccessKeyId\u003c/code> ไม่ได้เกิดจากเว็บนี้ แจ้งกับทีม Strava ไปแล้วและทาง Strava กำลังตรวจสอบ ระหว่างนี้ Export GPX ทีละกิจกรรมจากเว็บ Strava มาใส่แทนได้"}, "en": {"sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> in a \u003cb>web browser\u003c/b> (Chrome, Safari) and log in. \u003cb>The Strava app can’t do this\u003c/b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to \u003cb>Settings\u003c/b> and \u003cb>My Account\u003c/b>.", "h3": "Find \u003cb>Download or Delete Your Account\u003c/b> and click \u003cb>Get Started\u003c/b>.", "h4": "Under Download Request, click \u003cb>Request Your Archive\u003c/b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download \u003cb>export_….zip\u003c/b>.", "h6": "Come back here, click \u003cb>Choose your Strava ZIP\u003c/b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick \u003cb>Transparent\u003c/b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange", "contact": "Found a bug or want a new feature? Just DM us.", "notice": "\u003cb>Heads up\u003c/b>Some people may see \u003ccode>InvalidAccessKeyId\u003c/code> when opening Strava’s archive link. It isn’t caused by this site. We’ve reported it to Strava and their team is looking into it. In the meantime, you can export activities one by one as GPX from strava.com and add those files here."}};
+const L={"th": {"sub": "ใส่ไฟล์ ZIP จาก Strava แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งทั้งปี", "s1": "ไฟล์จาก Strava", "how": "ยังไม่มีไฟล์? วิธีโหลดจาก Strava", "h1": "เปิด \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> ใน\u003cb>เบราว์เซอร์\u003c/b> (Chrome, Safari) แล้วล็อกอิน \u003cb>ทำในแอป Strava ไม่ได้\u003c/b> เพราะเมนูนี้มีแค่บนเว็บ บนมือถือถ้ากดลิงก์แล้วเด้งเข้าแอป ให้กดค้างที่ลิงก์แล้วเลือกเปิดในเบราว์เซอร์", "h2": "กดรูปโปรไฟล์มุมขวาบน แล้วไปที่ \u003cb>Settings\u003c/b> และ \u003cb>My Account\u003c/b>", "h3": "หาหัวข้อ \u003cb>Download or Delete Your Account\u003c/b> แล้วกด \u003cb>Get Started\u003c/b>", "h4": "ในส่วน Download Request กด \u003cb>Request Your Archive\u003c/b> \u003cspan class=\"warn\">ห้ามกด Request Account Deletion เพราะเป็นการลบบัญชี\u003c/span>", "h5": "รออีเมลจาก Strava อาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง แล้วกดลิงก์ในอีเมลเพื่อดาวน์โหลดไฟล์ \u003cb>export_….zip\u003c/b>", "h6": "กลับมาหน้านี้ แล้วกด \u003cb>เลือกไฟล์ ZIP จาก Strava\u003c/b> ด้านล่าง เลือกไฟล์นั้นได้เลย ไม่ต้องแตกไฟล์", "howp": "ถ้าไม่เจออีเมล ลองดูในโฟลเดอร์ Spam หรือ Promotions", "dropb": "เลือกไฟล์ ZIP จาก Strava", "drops": "คลิกเพื่อเลือก หรือลากไฟล์มาวางตรงนี้ ไม่ต้องแตกไฟล์ (รับ .gpx .tcx .fit .gz ด้วย)", "note": "ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)", "s2": "ปรับโปสเตอร์", "lTitle": "หัวข้อโปสเตอร์", "lName": "ชื่อบนโปสเตอร์", "lYear": "ปี", "lSize": "ขนาดรูป", "raceHint": "คลิกเพื่อเลือกว่าครั้งไหนเป็นงานวิ่ง (race) ระบบเดาจากชื่อกิจกรรมไว้ให้ก่อน", "lRn": "ชื่องานและเวลาจบบนโปสเตอร์", "rnHint": "แก้ชื่อและเวลาจบได้ ปล่อยว่างไว้จะใช้ค่าจาก Strava (เวลาจบใช้ moving time)", "cap": "ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง", "dl": "บันทึกเป็น PNG", "dlmsg": "บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้", "phName": "ชื่อของคุณ", "phSearch": "ค้นหาชื่อหรือวันที่ เช่น 17/10, Oct, 2026-10-17", "alt": "โปสเตอร์วิ่งประจำปี", "noDecomp": "เบราว์เซอร์นี้แตกไฟล์ไม่ได้ ลองใช้ Chrome หรือ Safari เวอร์ชันใหม่", "notZip": "{0} ไม่ใช่ไฟล์ ZIP", "zipUnsup": "ZIP แบบนี้ยังไม่รองรับ", "fitBad": "FIT ไม่ถูกต้อง", "opening": "กำลังเปิดไฟล์…", "noRunFiles": "ไม่เจอไฟล์กิจกรรมวิ่ง ลองเลือกไฟล์ ZIP ที่ได้จาก Strava", "reading": "กำลังอ่านกิจกรรม {0} / {1}", "noRuns": "อ่านไฟล์ได้แต่ไม่เจอกิจกรรมวิ่ง", "found": "เจอการวิ่งทั้งหมด {0} ครั้ง", "bad": " (อ่านไม่ได้ {0} ไฟล์)", "readFail": "อ่านไฟล์ไม่ได้", "empty": "ไม่มีกิจกรรม", "ariaName": "ชื่องานวิ่งวันที่ {0}", "ariaTime": "เวลาจบวันที่ {0}", "saved": "บันทึกแล้ว", "declined": "ยกเลิกการบันทึก", "saveFail": "บันทึกไม่ได้ ลองกดค้างที่รูปแล้วเลือกบันทึกรูปแทน", "copy": "Copy รูป", "copied": "คัดลอกแล้ว เปิด IG Story แล้วกดวางได้เลย", "copyFail": "คัดลอกไม่ได้ ลองกดบันทึกเป็น PNG แทน", "tipClear": "Transparent: กด Copy รูป แล้วไปวางใน IG Story เป็น sticker ทับรูปของคุณ รูปมืดใช้ตัวหนังสือขาว รูปสว่าง (ฟ้า, ทะเล, หิมะ) ใช้ดำ ถ้ารูปมีทั้งสว่างและมืดใช้ส้ม", "themeHint": "เลือก \u003cb>Transparent\u003c/b> ได้รูปพื้นโปร่งใส เอาไปแปะทับรูปตัวเองใน IG Story ได้เลย", "lInk": "สีตัวหนังสือ \u003cspan style=\"font-weight:400;color:var(--mut)\">· รูปมืดใช้ขาว รูปสว่างใช้ดำ สว่างแค่บางส่วนใช้ส้ม\u003c/span>", "inkLight": "ขาว", "inkDark": "ดำ", "inkOrange": "ส้ม", "contact": "พบปัญหา หรืออยากได้ฟีเจอร์อะไรเพิ่ม ให้ DM มาได้เลย", "notice": "\u003cb>แจ้งเตือน\u003c/b>บางคนอาจเจอลิงก์ archive ของ Strava ขึ้น \u003ccode>InvalidAccessKeyId\u003c/code> ไม่ได้เกิดจากเว็บนี้ แจ้งกับทีม Strava ไปแล้วและทาง Strava กำลังตรวจสอบ ระหว่างนี้ Export GPX ทีละกิจกรรมจากเว็บ Strava มาใส่แทนได้", "heroGo": "เลือกไฟล์จาก Strava", "heroDemo": "ดูตัวอย่าง Story", "playT": "ปีนี้ของคุณ แบบ Story", "playP": "ดูทีละใบ แล้วเลือกใบที่ชอบไปลง IG", "playB": "เล่น Story", "sampleTag": "ข้อมูลตัวอย่าง", "share": "แชร์", "saveCard": "บันทึกใบนี้", "pick": "เลือกหลายใบ", "pickBack": "กลับไปดู Story", "selAll": "เลือกทั้งหมด", "selNone": "ไม่เลือกเลย", "shareN": "แชร์ {0} ใบ", "saveN": "บันทึก {0} ใบ", "making": "กำลังทำรูป…", "tapAgain": "รูปพร้อมแล้ว แตะแชร์อีกครั้ง", "cardFail": "ทำรูปไม่สำเร็จ ลองอีกครั้ง", "cardOf": "การ์ดที่ {0} จาก {1}", "prev": "ใบก่อนหน้า", "next": "ใบถัดไป", "pause": "หยุดชั่วคราว", "close": "ปิด"}, "en": {"sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> in a \u003cb>web browser\u003c/b> (Chrome, Safari) and log in. \u003cb>The Strava app can’t do this\u003c/b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to \u003cb>Settings\u003c/b> and \u003cb>My Account\u003c/b>.", "h3": "Find \u003cb>Download or Delete Your Account\u003c/b> and click \u003cb>Get Started\u003c/b>.", "h4": "Under Download Request, click \u003cb>Request Your Archive\u003c/b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download \u003cb>export_….zip\u003c/b>.", "h6": "Come back here, click \u003cb>Choose your Strava ZIP\u003c/b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick \u003cb>Transparent\u003c/b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange", "contact": "Found a bug or want a new feature? Just DM us.", "notice": "\u003cb>Heads up\u003c/b>Some people may see \u003ccode>InvalidAccessKeyId\u003c/code> when opening Strava’s archive link. It isn’t caused by this site. We’ve reported it to Strava and their team is looking into it. In the meantime, you can export activities one by one as GPX from strava.com and add those files here.", "heroGo": "Choose your Strava file", "heroDemo": "See a sample Story", "playT": "Your year as a Story", "playP": "Go card by card, then share your favourites to IG.", "playB": "Play Story", "sampleTag": "Sample data", "share": "Share", "saveCard": "Save this card", "pick": "Pick several", "pickBack": "Back to Story", "selAll": "Select all", "selNone": "Select none", "shareN": "Share {0} cards", "saveN": "Save {0} cards", "making": "Making your images…", "tapAgain": "Ready. Tap Share again.", "cardFail": "That didn’t work. Please try again.", "cardOf": "Card {0} of {1}", "prev": "Previous card", "next": "Next card", "pause": "Pause", "close": "Close"}};
 let lang='th';try{lang=localStorage.getItem('poster-lang')||((navigator.language||'').toLowerCase().startsWith('th')?'th':'en')}catch(e){}
 const t=(k,...a)=>(L[lang][k]??L.th[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const E=(k,...a)=>Object.assign(new Error(k),{k,a});
@@ -440,7 +521,7 @@ async function load(files){
     used.add(j.key);
     const date=r.start||m?.date;if(!date)continue;
     const name=m?.name||r.name||'';
-    out.push({date,name,auto:raceGuess(name,m?.wt),dist:m?.dist||r.dist||hav(r.pts),secs:m?.secs??r.secs??0,el:m?.el??r.el??r.secs??null,shape:shape(r.pts)});
+    out.push({date,name,auto:raceGuess(name,m?.wt),dist:m?.dist||r.dist||hav(r.pts),secs:m?.secs??r.secs??0,el:m?.el??r.el??r.secs??null,shape:shape(r.pts),geo:geoOf(r.pts)});
    }catch(e){bad++}
   }
   for(const m of meta)if(RUN_RE.test(m.type)&&!used.has(m.file)&&m.date)out.push({date:m.date,name:m.name,auto:raceGuess(m.name,m.wt),dist:m.dist||0,secs:m.secs||0,el:m.el,shape:null});
@@ -451,7 +532,7 @@ async function load(files){
   $('#year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
   $('#year').value=ys.includes(cur)?cur:ys.includes(2026)?2026:ys[0];
   {const n=runs.length,b=bad;status(()=>t('found',n)+(b?t('bad',b):''))}
-  $('#cap').hidden=true;$('#howto').open=false;list();render();
+  $('#cap').hidden=true;$('#howto').open=false;pulse=true;$('.cta button').dataset.i='playB';$('.cta button').textContent=t('playB');list();render();$('#s-play').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});
  }catch(e){prog(null);status(()=>e.k?t(e.k,...(e.a||[])):(e.message||t('readFail')),true)}
 }
 
@@ -462,7 +543,7 @@ function sample(){
   const amp=[0,0,0,0].map(()=>rnd()*.32),ph=amp.map(()=>rnd()*6.3),sq=.55+rnd()*.45,xy=[],ob=rnd()<.22;
   for(let j=0;j<=140;j++){const t=j/140*Math.PI*2;let r=1;amp.forEach((a,q)=>r+=a*Math.sin((q+2)*t+ph[q]));
    xy.push(ob?[Math.sin(t/2)*.9+Math.sin(t*1.5+ph[0])*.08,Math.sin(t/2)*.4*sq+(j>70?.04:0)]:[Math.cos(t)*r,Math.sin(t)*r*sq])}
-  const d=new Date(2026,0,1+Math.floor(i*3.6+rnd()*2),6);
+  const d=new Date(2026,0,1+Math.floor(i*3.6+rnd()*2),[6,6,18,6,7,19,6,18][i%8]);
   const big=i%13===0;o.push({date:d,name:big?'Sample race '+(i/13+1):'Easy run',auto:big&&i%26===0,dist:(3+rnd()*9+(big?12:0))*1000,secs:0,shape:norm(xy)});
  }
  o.forEach(r=>r.el=r.secs=r.dist/1000*(r.auto?300:360));return o;
@@ -470,8 +551,8 @@ function sample(){
 
 /* ---------- poster ---------- */
 const fmt=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
-function draw(list,year,name,th){
- const S=SIZES[size],LT=THEMES[theme].lt||300;W=S.w;H=S.h;const cv=$('#cv');if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
+function draw(list,year,name,th,cv=$('#cv'),sz=size){
+ const S=SIZES[sz],LT=th.lt||300;W=S.w;H=S.h;if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
  const c=cv.getContext('2d'),P=64,T=P+S.t,B=H-P-S.b,F='Inter,"Noto Sans Thai",sans-serif',FN=F;
  c.shadowColor='transparent';c.shadowBlur=0;if(th.clear){c.clearRect(0,0,W,H)}else{c.fillStyle=th.bg;c.fillRect(0,0,W,H)}c.textBaseline='alphabetic';c.textAlign='left';
  const km=list.reduce((s,r)=>s+r.dist,0)/1000,hrs=list.reduce((s,r)=>s+r.secs,0)/3600;
@@ -537,14 +618,14 @@ let ink='light';try{ink=localStorage.getItem('poster-ink')||'light'}catch(e){}
 const INKS={dark:{ink:'#111111',mut:'#111111',bar:'#111111',route:'#f04800',rd:'#e04400',gl:'rgba(0,0,0,.4)'},
  orange:{ink:'#fc4c02',mut:'#fc4c02',bar:'#fc4c02',route:'#fc4c02',rd:'#fc4c02',gl:'rgba(252,76,2,.5)'}};
 function curTheme(){const th=THEMES[theme];return th.clear&&INKS[ink]?{...th,...INKS[ink]}:th}
-let rq=0;
+let rq=0,lastBlob=null,pulse=false;
 async function render(){
  const id=++rq;
  try{await Promise.all(['800 112px Inter','700 40px Inter','300 22px Inter','300 19px "Noto Sans Thai"'].map(f=>document.fonts.load(f)))}catch(e){}
  if(id!==rq)return;
  const year=+$('#year').value,list=data().filter(r=>r.date.getFullYear()===year);
  draw(list,year,$('#name').value.trim(),curTheme());
- $('#out').style.aspectRatio=W+'/'+H;$('#out').classList.toggle('chk',!!THEMES[theme].clear&&ink==='light');$('#out').classList.toggle('chkl',!!THEMES[theme].clear&&ink!=='light');$('#inkbox').hidden=!THEMES[theme].clear;$('#cliptip').hidden=!THEMES[theme].clear;$('#cv').toBlob(b=>{if(id!==rq||!b)return;if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(b);$('#out').src=lastUrl},'image/png');
+ $('#out').style.aspectRatio=W+'/'+H;$('#out').classList.toggle('chk',!!THEMES[theme].clear&&ink==='light');$('#out').classList.toggle('chkl',!!THEMES[theme].clear&&ink!=='light');$('#inkbox').hidden=!THEMES[theme].clear;$('#cliptip').hidden=!THEMES[theme].clear;$('#cv').toBlob(b=>{if(id!==rq||!b)return;if(lastUrl)URL.revokeObjectURL(lastUrl);lastBlob=b;lastUrl=URL.createObjectURL(b);$('#out').src=lastUrl;if(pulse&&!calm)$('#out').animate([{opacity:.25,transform:'scale(.965)'},{opacity:1,transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.9,.2,1)'});pulse=false},'image/png');fan();
 }
 
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -572,15 +653,246 @@ let nt2;$('#rn').addEventListener('input',e=>{const t=e.target.dataset.t;
  if(v)names[k]=v;else delete names[k];try{localStorage.setItem('poster-race-names',JSON.stringify(names))}catch(x){}
  const r=data().find(r=>String(+r.date)===k),b=r&&$(`#rl button[data-i="${data().indexOf(r)}"] span:nth-child(2)`);if(b)b.textContent=rname(r)||'Run';
  clearTimeout(nt2);nt2=setTimeout(render,250)});
+/* ---------- route matching: which runs follow the same route ---------- */
+const CELL=.0008;
+function geoOf(pts){
+ const g=pts.filter(([a,b])=>isFinite(a)&&isFinite(b)&&(a||b));if(g.length<2)return null;
+ const S=new Set(),put=(a,b)=>S.add((Math.round(a/CELL)+2e5)*1e6+Math.round(b/CELL)+5e5);
+ let a=1/0,b=1/0,c=-1/0,d=-1/0;
+ g.forEach(([la,lo],i)=>{a=Math.min(a,la);b=Math.min(b,lo);c=Math.max(c,la);d=Math.max(d,lo);put(la,lo);
+  if(i){const[pa,po]=g[i-1],n=Math.ceil(Math.max(Math.abs(la-pa),Math.abs(lo-po))/CELL*2);
+   if(n<60)for(let k=1;k<n;k++)put(pa+(la-pa)*k/n,po+(lo-po)*k/n)}});
+ const m=111320;return{cells:[...S],la:(a+c)/2,lo:(b+d)/2,ext:Math.max((c-a)*m,(d-b)*m*Math.cos(a*Math.PI/180))};
+}
+let hrKey='',hrVal=null;
+function homeRoute(L){const k=(runs?'r':'s')+L.map(r=>+r.date+(isRace(r)?'!':'')).join();if(k!==hrKey){hrVal=findHome(L);hrKey=k}return hrVal}
+function findHome(L){
+ if(!runs){const r=L.find(r=>!isRace(r)&&r.shape);return r&&{run:r,n:23,km:148}}
+ /* greedy clusters: each run is compared with one representative per route, so a big archive stays fast */
+ const grow=g=>{const D=new Set();for(const k of g.cells)for(const y of[-1e6,0,1e6])for(const x of[-1,0,1])D.add(k+y+x);return D};
+ const cover=(cells,D)=>{let miss=cells.length*.2;for(const k of cells)if(!D.has(k)&&--miss<0)return false;return true};
+ const C=[];
+ for(const r of L){const g=r.geo;if(!g||!r.shape)continue;let D=null,hit=null;
+  for(const c of C){if(Math.abs(c.g.la-g.la)>.01||Math.abs(c.g.lo-g.lo)>.01||Math.min(c.g.ext,g.ext)<.6*Math.max(c.g.ext,g.ext)||!cover(g.cells,c.D))continue;
+   if(cover(c.g.cells,D=D||grow(g))){hit=c;break}}
+  if(hit){hit.n++;hit.km+=r.dist}else C.push({run:r,g,D:D||grow(g),n:1,km:r.dist})}
+ const top=C.reduce((a,c)=>!a||c.n>a.n?c:a,null);
+ return top&&{run:top.run,n:top.n,km:top.km/1000};
+}
+function runnerType(L){
+ const n=L.length,sh=f=>L.filter(f).length/n,hr=r=>r.date.getHours(),pc=x=>Math.round(x*100)+'%';
+ const weeks=Math.max(1,(L[n-1].date-L[0].date)/6048e5),pw=n/weeks,rc=L.filter(isRace).length;
+ const am=sh(r=>hr(r)>=4&&hr(r)<9),pm=sh(r=>hr(r)>=17&&hr(r)<21),ni=sh(r=>hr(r)>=21||hr(r)<4),we=sh(r=>r.date.getDay()%6===0),lg=sh(r=>r.dist>=15000),tr=sh(r=>r.geo&&r.geo.ext<260&&r.dist>1500);
+ const T=[['Early Bird',am/.55,`${pc(am)} of your runs start before 9 am`],['After-Work Runner',pm/.55,`${pc(pm)} of your runs start between 5 and 9 pm`],
+  ['Night Owl',ni/.3,`${pc(ni)} of your runs start after 9 pm`],['Weekend Warrior',we/.6,`${pc(we)} of your runs land on a weekend`],
+  ['Long Hauler',lg/.2,`${pc(lg)} of your runs are 15 km or longer`],['Track Regular',tr/.3,`${pc(tr)} of your runs are laps of a track`],
+  ['Race Hunter',rc/10,`${rc} race days in one year`],['Everyday Runner',pw/4.5,`${fmt(pw,1)} runs a week, all year`]].sort((a,b)=>b[1]-a[1])[0];
+ return{name:T[1]>=1?T[0]:'Steady Cruiser',why:T[1]>=1?T[2]:`${fmt(pw,1)} runs a week, at your own pace`,pw};
+}
+
+/* ---------- story cards: each card is paint(c,ms,still) on a 1080x1920 canvas ---------- */
+const CW=1080,CH=1920,MX=80,FF='Inter,"Noto Sans Thai",sans-serif',OR='#fc4c02',BK='#0b0b0b',PA='#f6f4ef',WH='#ffffff';
+const SITE='running-recap-ti6q.vercel.app';
+const cl=x=>x<0?0:x>1?1:x,out4=x=>1-(1-cl(x))**4,io3=x=>(x=cl(x))<.5?4*x**3:1-(-2*x+2)**3/2,at=(ms,d,l)=>out4((ms-d)/l);
+/* one line of text that rises out of a mask; shrinks to fit */
+function txt(c,s,x,y,px,col,{w=800,ms=1e5,d=0,max=CW-2*MX,al='left',min=20}={}){
+ const a=at(ms,d,800);do{c.font=`${w} ${px}px ${FF}`}while(c.measureText(s).width>max&&(px-=2)>min);
+ if(a<=0)return px;c.save();if(a<1){c.beginPath();c.rect(0,y-px*1.12,CW,px*1.5);c.clip()}
+ c.fillStyle=col;c.textAlign=al;c.fillText(s,x,y+(1-a)*px*1.5);c.restore();return px;
+}
+function wrap(c,s,px,max,lines,w=800){
+ for(;;px-=4){c.font=`${w} ${px}px ${FF}`;
+  const seg=typeof Intl!=='undefined'&&Intl.Segmenter?[...new Intl.Segmenter('th',{granularity:'word'}).segment(s)].map(x=>x.segment):(s.match(/\S+\s*/g)||[s]);
+  const o=[''];for(const g of seg){if(o[o.length-1]&&c.measureText((o[o.length-1]+g).trimEnd()).width>max)o.push(g.trimStart());else o[o.length-1]+=g}
+  if((o.length<=lines&&o.every(l=>c.measureText(l.trimEnd()).width<=max))||px<=36)return{px,o:o.slice(0,lines).map(l=>l.trim())}}
+}
+function trace(c,sh,x,y,s,p0,p1){
+ const n=sh.length-1,a=p0*n,b=p1*n,P=k=>{const i=Math.min(n-1,Math.floor(k)),f=k-i;return[x+(sh[i][0]+(sh[i+1][0]-sh[i][0])*f)*s,y+(sh[i][1]+(sh[i+1][1]-sh[i][1])*f)*s]};
+ c.beginPath();c.moveTo(...P(a));for(let i=Math.floor(a)+1;i<b;i++)c.lineTo(x+sh[i][0]*s,y+sh[i][1]*s);const e=P(b);c.lineTo(...e);c.stroke();return e;
+}
+function bigRoute(c,sh,ms,still,{x=150,y=300,s=780,col,lw=13,dot}){
+ c.lineJoin=c.lineCap='round';c.strokeStyle=col;c.lineWidth=lw;const p=io3((ms-250)/2200);if(p<=0)return;
+ const e=trace(c,sh,x,y,s,0,p);if(still)return;
+ let q=e;if(p>=1){const n=sh.length-1,k=((ms-2450)/9000%1)*n,i=Math.floor(k),f=k-i;q=[x+(sh[i][0]+(sh[i+1][0]-sh[i][0])*f)*s,y+(sh[i][1]+(sh[i+1][1]-sh[i][1])*f)*s]}
+ c.fillStyle=dot;c.beginPath();c.arc(q[0],q[1],lw*1.7,0,7);c.fill();
+}
+function lane(c,cx,cy,h,r,u){const L=2*Math.PI*r+4*h;if(u<=0)return;c.setLineDash([L*u,1e5]);c.beginPath();
+ c.arc(cx,cy-h,r,-Math.PI/2,0);c.lineTo(cx+r,cy+h);c.arc(cx,cy+h,r,0,Math.PI);c.lineTo(cx-r,cy-h);c.arc(cx,cy-h,r,Math.PI,1.5*Math.PI);c.stroke();c.setLineDash([])}
+const base=(c,bg)=>{c.fillStyle=bg;c.fillRect(0,0,CW,CH);c.textBaseline='alphabetic'};
+const foot=(c,col,year,ms)=>{txt(c,'Running Recap '+year,MX,1800,28,col,{w:700,ms,d:900});txt(c,SITE,CW-MX,1800,28,col,{w:400,ms,d:900,al:'right'})};
+const resamp=(sh,n)=>Array.from({length:n},(_,k)=>{const q=k/(n-1)*(sh.length-1),i=Math.min(sh.length-2,Math.floor(q)),f=q-i;return[sh[i][0]+(sh[i+1][0]-sh[i][0])*f,sh[i][1]+(sh[i+1][1]-sh[i][1])*f]});
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function buildDeck(){
+ const year=+$('#year').value,L=data().filter(r=>r.date.getFullYear()===year).sort((a,b)=>a.date-b.date);if(!L.length)return[];
+ const km=L.reduce((s,r)=>s+r.dist,0)/1000,hrs=L.reduce((s,r)=>s+r.secs,0)/3600,G=L.filter(r=>r.shape),D=[];
+ /* 1 cover: a wall of every route, rows drifting in opposite directions */
+ let wall=null;
+ const mkWall=()=>{const T=212,R=4,per=Math.max(8,Math.min(18,Math.ceil(G.length/R)));return Array.from({length:R},(_,r)=>{
+  const o=document.createElement('canvas');o.width=per*T;o.height=T;const c=o.getContext('2d');c.lineJoin=c.lineCap='round';
+  for(let k=0;k<per;k++){const g=G[(r*per+k)%G.length],rc=isRace(g);if(rc){c.fillStyle=OR;c.fillRect(k*T,0,T,T)}
+   c.strokeStyle=rc?WH:OR;c.lineWidth=rc?6:4;trace(c,g.shape,k*T+30,30,T-60,0,1)}return o})};
+ D.push({id:'year',paint(c,ms,still){base(c,BK);
+  if(G.length){wall=wall||mkWall();wall.forEach((o,r)=>{const a=at(ms,r*110,1300),w=o.width,off=((ms*.032+r*300)%w+w)%w,x=(r%2?-w+off:-off)+(1-a)*(r%2?-700:700);
+   c.globalAlpha=a;for(let k=x;k<CW;k+=w)if(k+w>0)c.drawImage(o,k,250+r*212);c.globalAlpha=1})}
+  txt(c,$('#name').value.trim()||'Running Recap',MX,180,40,WH,{w:700,ms,d:100});txt(c,String(year),CW-MX,180,40,WH,{w:700,ms,d:100,al:'right'});
+  const v=km*io3((ms-400)/1700);txt(c,fmt(still?km:v,km<100?1:0),MX-10,1395,330,WH,{ms,d:350});
+  txt(c,'kilometres this year',MX,1490,66,OR,{ms,d:600});
+  txt(c,`${fmt(L.length,0)} runs, ${fmt(hrs,hrs<10?1:0)} hours on your feet.`,MX,1590,42,WH,{w:400,ms,d:750});
+  const m=km/42.195;if(m>=1.5)txt(c,`About ${fmt(m,m<10?1:0)} marathons, back to back.`,MX,1648,42,WH,{w:400,ms,d:830});
+  foot(c,'#9a9a9a',year,ms)}});
+ /* 2 the route they repeat most, or the longest run */
+ const H0=homeRoute(L),lng=G.reduce((a,r)=>!a||r.dist>a.dist?r:a,null);
+ if(H0&&H0.n>=3)D.push({id:'route',paint(c,ms,still){base(c,PA);txt(c,'You keep coming back',MX,180,40,BK,{w:700,ms,d:100});
+  bigRoute(c,H0.run.shape,ms,still,{col:OR,dot:BK});
+  txt(c,fmt(Math.round(H0.n*(still?1:io3((ms-500)/1700))),0)+' times',MX-8,1395,250,BK,{ms,d:450});
+  txt(c,'on the same route',MX,1490,66,OR,{ms,d:650});txt(c,`${fmt(H0.km,0)} km of your year happened right here.`,MX,1590,42,BK,{w:400,ms,d:800});foot(c,'#6b6b6b',year,ms)}});
+ else if(lng)D.push({id:'route',paint(c,ms,still){base(c,PA);txt(c,'Your longest run',MX,180,40,BK,{w:700,ms,d:100});
+  bigRoute(c,lng.shape,ms,still,{col:OR,dot:BK});txt(c,fmt(lng.dist/1000,1)+' km',MX-8,1395,250,BK,{ms,d:450});
+  txt(c,`on ${lng.date.getDate()} ${MN[lng.date.getMonth()]}`,MX,1490,66,OR,{ms,d:650});if(lng.secs)txt(c,`${fmtT(lng.secs)} of moving time in one go.`,MX,1590,42,BK,{w:400,ms,d:800});foot(c,'#6b6b6b',year,ms)}});
+ /* 3 months as twelve lanes of a track */
+ const mk=Array(12).fill(0);L.forEach(r=>mk[r.date.getMonth()]+=r.dist/1000);const bm=mk.indexOf(Math.max(...mk)),sm=mk.map((v,i)=>[v,i]).filter(([v,i])=>i!==bm&&v>0).sort((a,b)=>b[0]-a[0])[0];
+ if(mk[bm]>0)D.push({id:'month',paint(c,ms){base(c,OR);txt(c,'Your biggest month',MX,180,40,BK,{w:700,ms,d:100});
+  c.lineCap='round';c.lineWidth=19;mk.forEach((v,i)=>{const r=392-i*29;c.strokeStyle='rgba(0,0,0,.13)';lane(c,540,690,60,r,.75*at(ms,i*30,900));
+   if(v>0){c.strokeStyle=i===bm?WH:BK;lane(c,540,690,60,r,Math.max(.004,.75*v/mk[bm]*io3((ms-350-i*70)/1500)))}
+   txt(c,MN[i].slice(0,3),518,690-60-r+8,22,i===bm?WH:BK,{w:700,ms,d:200+i*50,al:'right'})});
+  txt(c,MN[bm],MX-6,1395,200,WH,{ms,d:600});txt(c,`${fmt(mk[bm],mk[bm]<10?1:0)} km in one month`,MX,1490,66,BK,{ms,d:780});
+  if(sm)txt(c,`Runner-up: ${MN[sm[1]]} with ${fmt(sm[0],sm[0]<10?1:0)} km.`,MX,1590,42,BK,{w:400,ms,d:900});foot(c,BK,year,ms)}});
+ /* 4 the hour they head out */
+ const hh=Array(24).fill(0),wd=Array(7).fill(0);L.forEach(r=>{hh[r.date.getHours()]++;wd[r.date.getDay()]++});const hb=hh.indexOf(Math.max(...hh)),db=wd.indexOf(Math.max(...wd));
+ D.push({id:'hour',paint(c,ms,still){base(c,BK);txt(c,'Your usual start line',MX,180,40,WH,{w:700,ms,d:100});
+  const cx=540,cy=690;c.lineCap='round';c.lineWidth=30;hh.forEach((v,i)=>{const a=i/24*Math.PI*2-Math.PI/2,p=at(ms,250+i*45,1100),r0=170,ln=v?26+v/hh[hb]*(200):0;
+   c.strokeStyle='rgba(255,255,255,.12)';c.beginPath();c.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);c.lineTo(cx+Math.cos(a)*(r0+1),cy+Math.sin(a)*(r0+1));c.stroke();
+   if(v&&p>0){const pl=i===hb&&!still&&ms>2400?Math.sin((ms-2400)/500)*9:0;c.strokeStyle=i===hb?OR:WH;c.beginPath();c.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);c.lineTo(cx+Math.cos(a)*(r0+ln*p+pl),cy+Math.sin(a)*(r0+ln*p+pl));c.stroke()}
+   if(i%6===0)txt(c,String(i),cx+Math.cos(a)*112,cy+Math.sin(a)*112+13,36,'#b5b5b5',{w:700,ms,d:300,al:'center'})});
+  txt(c,String(hb).padStart(2,'0')+':00',MX-8,1395,290,WH,{ms,d:500});txt(c,'is when you head out most',MX,1490,66,OR,{ms,d:700});
+  txt(c,`${DAYS[db]} is your day, with ${wd[db]} run${wd[db]>1?'s':''}.`,MX,1590,42,WH,{w:400,ms,d:830});foot(c,'#9a9a9a',year,ms)}});
+ /* 5 one card per race; the three longest play, the rest are in the picker */
+ const R=L.filter(isRace),top3=new Set([...R].sort((a,b)=>b.dist-a.dist).slice(0,3));
+ R.forEach((r,i)=>D.push({id:'race-'+(i+1),extra:!top3.has(r),paint(c,ms,still){const bg=i%2?BK:OR,sub=i%2?OR:BK;base(c,bg);
+  txt(c,'Race day',MX,180,40,i%2?WH:BK,{w:700,ms,d:100});txt(c,`${r.date.getDate()} ${MN[r.date.getMonth()]}`,CW-MX,180,40,i%2?WH:BK,{w:700,ms,d:100,al:'right'});
+  if(r.shape)bigRoute(c,r.shape,ms,still,{x:190,y:270,s:700,col:WH,lw:15,dot:sub});
+  else{c.strokeStyle=WH;c.lineWidth=15;for(let k=0;k<4;k++)lane(c,540,620,90,240-k*50,at(ms,k*150,1500))}
+  const n=wrap(c,rname(r)||'Race',84,CW-2*MX,3),y0=1300-(n.o.length-1)*n.px*1.12;n.o.forEach((l,k)=>txt(c,l,MX,y0+k*n.px*1.12,n.px,sub,{ms,d:450+k*90}));
+  const tm=rtime(r),dk=fmt(r.dist/1000,1)+' km';txt(c,tm||dk,MX-8,1540,250,WH,{ms,d:650});
+  const pace=!times[String(+r.date)]&&r.secs&&r.dist>500?fmtT(r.secs/(r.dist/1000))+' per km':'';
+  txt(c,[tm?dk:'',pace].filter(Boolean).join(', '),MX,1630,48,i%2?WH:BK,{w:700,ms,d:800});foot(c,i%2?'#9a9a9a':BK,year,ms)}}));
+ /* 6 runner type, with routes morphing into one another */
+ const ty=runnerType(L),MP=G.length?Array.from({length:Math.min(12,G.length)},(_,k)=>resamp(G[Math.floor(k*G.length/Math.min(12,G.length))].shape,160)):[];
+ D.push({id:'type',paint(c,ms,still){base(c,PA);txt(c,'You are the',MX,180,40,BK,{w:700,ms,d:100});
+  if(MP.length){const q=still?0:Math.max(0,ms-1800)/1700,i=Math.floor(q),f=io3((q-i-.25)/.75),A=MP[i%MP.length],B=MP[(i+1)%MP.length];
+   c.lineJoin=c.lineCap='round';for(let e=3;e>=0;e--){const z=1-e*.17,s=780*z,x=540-s/2,y=690-s/2;c.globalAlpha=e?.5-e*.1:1;c.strokeStyle=e?BK:OR;c.lineWidth=e?3:14;
+    const g=io3((ms-200-e*160)/1600);if(g>0)trace(c,A.map((p,k)=>[p[0]+(B[k][0]-p[0])*f,p[1]+(B[k][1]-p[1])*f]),x,y,s,0,g)}c.globalAlpha=1}
+  const n=wrap(c,ty.name,170,CW-2*MX,2),y0=1430-(n.o.length-1)*n.px*1.0;n.o.forEach((l,k)=>txt(c,l,MX-5,y0+k*n.px,n.px,BK,{ms,d:500+k*110}));
+  txt(c,ty.why+'.',MX,1530,46,OR,{w:700,ms,d:760});txt(c,`Your average run is ${fmt(km/L.length,1)} km.`,MX,1602,42,BK,{w:400,ms,d:850});foot(c,'#6b6b6b',year,ms)}});
+ /* 7 the poster itself */
+ let po=null;D.push({id:'poster',paint(c,ms){base(c,BK);
+  if(!po){po=document.createElement('canvas');const a=W,b=H,th=THEMES[theme].clear?THEMES.black:THEMES[theme];draw(L,year,$('#name').value.trim(),th,po,'story');W=a;H=b}
+  const p=io3(ms/1300),z=1.12-.12*at(ms,0,1800);c.save();c.beginPath();c.rect(0,CH*(1-p),CW,CH*p);c.clip();c.translate(CW/2,CH/2);c.scale(z,z);c.drawImage(po,-CW/2,-CH/2);c.restore()}});
+ return D;
+}
+const fontsReady=()=>Promise.all([['800 90px Inter','A'],['700 40px Inter','A'],['400 40px Inter','A'],['300 22px Inter','A'],['800 40px "Noto Sans Thai"','ก'],['400 40px "Noto Sans Thai"','ก']].map(([f,s])=>document.fonts.load(f,s))).catch(()=>{});
+const cardBlob=k=>k.bp||(k.bp=new Promise((ok,no)=>{const o=document.createElement('canvas');o.width=CW;o.height=CH;k.paint(o.getContext('2d'),1e4,true);o.toBlob(b=>b?ok(k.b=b):no(new Error('blob')),'image/png')}));
+const fname=k=>`running-recap-${$('#year').value}-${k.id}.png`;
+const coarse=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const canShare=(()=>{try{return coarse&&!!navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]})}catch(e){return false}})();
+/* store-only zip, for saving several cards at once on a computer */
+function zipOf(files){
+ const T=zipOf.t||(zipOf.t=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n})),te=new TextEncoder(),out=[],cd=[];let off=0,cs=0;
+ for(const[nm,u]of files){let r=~0;for(let i=0;i<u.length;i++)r=T[(r^u[i])&255]^r>>>8;r=~r>>>0;const n=te.encode(nm);
+  const h=(sig,extra)=>{const b=new Uint8Array(extra?46:30),v=new DataView(b.buffer);let p=4;v.setUint32(0,sig,true);if(extra){v.setUint16(p,20,true);p+=2}v.setUint16(p,20,true);v.setUint16(p+6,0,true);v.setUint16(p+8,0x21,true);v.setUint32(p+10,r,true);v.setUint32(p+14,u.length,true);v.setUint32(p+18,u.length,true);v.setUint16(p+22,n.length,true);if(extra)v.setUint32(42,off,true);return b};
+  const c=h(0x02014b50,true);out.push(h(0x04034b50),n,u);cd.push(c,n);cs+=46+n.length;off+=30+n.length+u.length}
+ const e=new Uint8Array(22),v=new DataView(e.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(8,files.length,true);v.setUint16(10,files.length,true);v.setUint32(12,cs,true);v.setUint32(16,off,true);
+ return new Blob([...out,...cd,e],{type:'application/zip'});
+}
+async function give(cards,say){
+ const ready=cards.every(k=>k.b);if(!ready)say(t('making'));
+ const bl=await Promise.all(cards.map(cardBlob));
+ if(canShare){const files=cards.map((k,i)=>new File([bl[i]],fname(k),{type:'image/png'}));
+  try{await navigator.share({files});say('');return}catch(e){if(e.name==='AbortError'){say('');return}if(e.name==='NotAllowedError'){say(t('tapAgain'));return}}}
+ const data=bl.length===1?bl[0]:zipOf(await Promise.all(bl.map(async(b,i)=>[fname(cards[i]),new Uint8Array(await b.arrayBuffer())])));
+ await downloads.save({filename:bl.length===1?fname(cards[0]):`running-recap-${$('#year').value}-cards.zip`,data});say(t('saved'));
+}
+
+/* ---------- story viewer ---------- */
+const ST={deck:[],play:[],i:0,ms:0,last:0,hold:false,pause:false,raf:0,A:null,B:null,sel:new Set()},DUR=6500;
+const say=s=>{$('#stMsg').textContent=s};
+function stSize(){const b=$('#stage').parentElement.getBoundingClientRect(),w=Math.floor(Math.min(b.width,b.height*9/16)),d=Math.min(devicePixelRatio||1,2),s=$('#stage');
+ s.style.width=w+'px';s.style.height=Math.round(w*16/9)+'px';for(const c of s.querySelectorAll('canvas')){c.width=Math.round(w*d);c.height=Math.round(w*d*16/9)}}
+function stPaint(cv,k,ms,still){const c=cv.getContext('2d');c.setTransform(cv.width/CW,0,0,cv.height/CH,0,0);k.paint(c,ms,still)}
+function stFrame(now){
+ const dt=Math.min(60,now-ST.last);ST.last=now;if(!ST.pause&&!ST.hold)ST.ms+=dt;
+ const k=ST.play[ST.i];stPaint(ST.A,k,calm?1e4:ST.ms,calm);
+ $('#stBars').classList.toggle('dk',k.id==='route'||k.id==='type');const end=ST.i===ST.play.length-1;[...$('#stBars').children].forEach((b,j)=>b.firstChild.style.transform=`scaleX(${j<ST.i?1:j>ST.i?0:calm?1:Math.min(1,ST.ms/DUR)})`);
+ if(!calm&&!end&&ST.ms>DUR)go(1);
+ if(ST.ms>1500&&!k.bp&&!ST.hold)cardBlob(k).catch(()=>{});
+ ST.raf=requestAnimationFrame(stFrame);
+}
+function go(d){
+ const n=ST.i+d;if(n<0){ST.ms=0;return}if(n>=ST.play.length)return;
+ ST.i=n;ST.ms=0;say('');[ST.A,ST.B]=[ST.B,ST.A];ST.A.style.zIndex=2;ST.B.style.zIndex=1;stPaint(ST.A,ST.play[n],calm?1e4:0,calm);
+ $('#stage').setAttribute('aria-label',t('cardOf',n+1,ST.play.length));
+ if(!calm){const o={duration:520,easing:'cubic-bezier(.22,1,.36,1)'};ST.A.animate([{transform:`translateX(${d*100}%)`},{transform:'none'}],o);ST.B.animate([{transform:'none',filter:'brightness(1)'},{transform:`translateX(${-d*28}%)`,filter:'brightness(.45)'}],o)}
+}
+async function openStory(){
+ await fontsReady();ST.deck=buildDeck();ST.play=ST.deck.filter(k=>!k.extra);if(!ST.play.length)return;
+ ST.sel.clear();ST.pause=false;$('#stPause').setAttribute('aria-pressed',false);showPick(false);$('#stSample').hidden=!!runs;
+ $('#stBars').innerHTML=ST.play.map(()=>'<i><b></b></i>').join('');if(!$('#story').open)$('#story').showModal();
+ document.documentElement.style.overflow='hidden';stSize();[ST.A,ST.B]=$('#stage').querySelectorAll('canvas');ST.i=0;ST.ms=0;ST.A.style.zIndex=2;ST.B.style.zIndex=1;say('');
+ cancelAnimationFrame(ST.raf);ST.last=performance.now();ST.raf=requestAnimationFrame(stFrame);
+}
+$('#story').addEventListener('close',()=>{cancelAnimationFrame(ST.raf);document.documentElement.style.overflow='';ST.deck=ST.play=[]});
+function showPick(on){
+ $('#stView').hidden=on;$('#stPick').hidden=!on;cancelAnimationFrame(ST.raf);
+ if(!on){if($('#story').open){stSize();ST.last=performance.now();ST.raf=requestAnimationFrame(stFrame)}return}
+ $('#stGrid').innerHTML=ST.deck.map((k,i)=>`<button type="button" data-n="${i}" aria-pressed="${ST.sel.has(k)}" aria-label="${esc(t('cardOf',i+1,ST.deck.length))}"><canvas width="324" height="576"></canvas><i></i></button>`).join('');
+ [...$('#stGrid').children].forEach((b,i)=>setTimeout(()=>{if(ST.deck[i])stPaint(b.firstChild,ST.deck[i],1e4,true)},i*25));pickBar();
+}
+function pickBar(){const n=ST.sel.size;$('#stGo').disabled=!n;$('#stGo').textContent=t(canShare?'shareN':'saveN',n);$('#stAll').textContent=t(n===ST.deck.length?'selNone':'selAll')}
+$('#stGrid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=ST.deck[+b.dataset.n],on=!ST.sel.has(k);ST.sel[on?'add':'delete'](k);b.setAttribute('aria-pressed',on);$('#pkMsg').textContent='';if(on)cardBlob(k).catch(()=>{});pickBar()});
+$('#stAll').addEventListener('click',()=>{const all=ST.sel.size===ST.deck.length;ST.sel=new Set(all?[]:ST.deck);for(const b of $('#stGrid').children)b.setAttribute('aria-pressed',!all);pickBar()});
+$('#stGo').addEventListener('click',()=>give(ST.deck.filter(k=>ST.sel.has(k)),s=>$('#pkMsg').textContent=s).catch(()=>$('#pkMsg').textContent=t('cardFail')));
+$('#stBack').addEventListener('click',()=>showPick(false));$('#stMany').addEventListener('click',()=>showPick(true));
+for(const b of document.querySelectorAll('[data-close]'))b.addEventListener('click',()=>$('#story').close());
+$('#stShare').addEventListener('click',()=>give([ST.play[ST.i]],say).catch(()=>say(t('cardFail'))));
+$('#stPause').addEventListener('click',()=>{ST.pause=!ST.pause;$('#stPause').setAttribute('aria-pressed',ST.pause)});
+$('#stPrev').addEventListener('click',()=>go(-1));$('#stNext').addEventListener('click',()=>go(1));
+{let x0=0,t0=0;const s=$('#stage');
+ s.addEventListener('pointerdown',e=>{x0=e.clientX;t0=performance.now();ST.hold=true;try{s.setPointerCapture(e.pointerId)}catch(x){}});
+ s.addEventListener('pointercancel',()=>ST.hold=false);
+ s.addEventListener('pointerup',e=>{if(!ST.hold)return;ST.hold=false;const dx=e.clientX-x0,b=s.getBoundingClientRect();
+  if(Math.abs(dx)>45)go(dx<0?1:-1);else if(performance.now()-t0<350)go(e.clientX-b.left<b.width*.32?-1:1)});
+ s.addEventListener('contextmenu',e=>e.preventDefault())}
+$('#story').addEventListener('keydown',e=>{if($('#stView').hidden)return;if(e.key==='ArrowRight'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+addEventListener('resize',()=>{if($('#story').open&&!$('#stView').hidden)stSize()});
+for(const b of document.querySelectorAll('[data-play]'))b.addEventListener('click',openStory);
+let ft=0;function fan(){clearTimeout(ft);ft=setTimeout(async()=>{await fontsReady();if($('#story').open)return;const D=buildDeck(),c=$('#fan').children,p=[D.find(k=>k.id==='month'),D[0],D.find(k=>k.id==='route')||D[1]];[...c].forEach((v,i)=>{if(p[i])stPaint(v,p[i],1e4,true)})},350)}
+
+/* ---------- moving background: routes that draw themselves ---------- */
+const drifts=[];
+function drift(cv,{gap,lw,min,max}){
+ const c=cv.getContext('2d'),o={cv,on:true,items:[],w:0,h:0,col:'#888',n:0};
+ const pool=()=>data().filter(r=>r.shape);
+ const born=(it,now,first)=>{const p=pool();if(!p.length)return;it.sh=resamp(p[Math.floor(Math.random()*p.length)].shape,90);it.s=min+Math.random()*(max-min);it.x=it.cx+(Math.random()-.5)*gap*.5-it.s/2;it.y=it.cy+(Math.random()-.5)*gap*.5-it.s/2;it.r=(Math.random()-.5)*.6;it.v=(Math.random()-.5)*14;it.l=13e3+Math.random()*7e3;it.t=now-(first?Math.random()*it.l*.8:0)};
+ const fit=()=>{const b=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,1.5);if(!b.width||(b.width===o.w&&Math.abs(b.height-o.h)<2))return;o.w=b.width;o.h=b.height;cv.width=b.width*d;cv.height=b.height*d;c.setTransform(d,0,0,d,0,0);
+  const nx=Math.max(1,Math.round(o.w/gap)),ny=Math.max(1,Math.round(o.h/gap)),now=performance.now();o.items=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const it={cx:(x+.5)*o.w/nx,cy:(y+.5)*o.h/ny};born(it,now,true);o.items.push(it)}if(calm)o.draw(now)};
+ o.draw=now=>{if(o.n++%45===0)o.col=getComputedStyle(cv).color;c.clearRect(0,0,o.w,o.h);c.strokeStyle=o.col;c.lineWidth=lw;c.lineJoin=c.lineCap='round';
+  for(const it of o.items){if(!it.sh)continue;const a=calm?.5:(now-it.t)/it.l;if(a>1){born(it,now);continue}const p1=io3(a/.42),p0=io3((a-.62)/.38);if(p1-p0<.004)continue;
+   c.save();c.translate(it.x+it.s/2+it.v*a*3,it.y+it.s/2);c.rotate(it.r+a*.12);trace(c,it.sh,-it.s/2,-it.s/2,it.s,p0,p1);c.restore()}};
+ new ResizeObserver(fit).observe(cv);if('IntersectionObserver'in window)new IntersectionObserver(e=>o.on=e[0].isIntersecting).observe(cv);drifts.push(o);
+}
+drift($('#bgHero'),{gap:190,lw:2.2,min:90,max:190});drift($('#bgPage'),{gap:300,lw:2,min:130,max:260});
+if(!calm){let last=0;const tick=now=>{requestAnimationFrame(tick);if(now-last<30||document.hidden||$('#story').open)return;last=now;for(const o of drifts)if(o.on)o.draw(now)};requestAnimationFrame(tick)}
+
 /* ---------- controls ---------- */
 $('#themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===theme}"><i${t.clear?' class="chk"':''} style="background:${t.bg}"></i>${t.label}${t.clear?'<b class="new">NEW</b>':''}</button>`).join('');
 $('#sizes').innerHTML=Object.entries(SIZES).map(([k,z])=>`<button type="button" data-z="${k}" aria-pressed="${k===size}" title="${z.w}×${z.h}px">${z.label.split(' ')[0]}<small>${z.label.split(' ')[1]}</small></button>`).join('');
-$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=b.dataset.z;
+$('#sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;size=b.dataset.z;pulse=true;
  for(const x of $('#sizes').children)x.setAttribute('aria-pressed',x===b);render()});
 for(const x of $('#inks').children)x.setAttribute('aria-pressed',x.dataset.ink===ink);
-$('#inks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ink=b.dataset.ink;try{localStorage.setItem('poster-ink',ink)}catch(x){}
+$('#inks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ink=b.dataset.ink;pulse=true;try{localStorage.setItem('poster-ink',ink)}catch(x){}
  for(const x of $('#inks').children)x.setAttribute('aria-pressed',x===b);render()});
-$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;pulse=true;
  for(const x of $('#themes').children)x.setAttribute('aria-pressed',x===b);render()});
 $('#year').addEventListener('change',()=>{list();render()});
 let nt;$('#name').addEventListener('input',()=>{clearTimeout(nt);nt=setTimeout(render,200)});
@@ -594,6 +906,8 @@ if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){$('#cp'
  $('#cp').addEventListener('click',async()=>{const m=$('#dlmsg');
   try{await navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r=>$('#cv').toBlob(r,'image/png'))})]);m.textContent=t('copied')}
   catch(e){m.textContent=t('copyFail')}})}
+if(canShare){$('#sh').hidden=false;$('#dl').classList.add('ghost');
+ $('#sh').addEventListener('click',async()=>{if(!lastBlob)return;try{await navigator.share({files:[new File([lastBlob],`running-recap-${$('#year').value}-${size}.png`,{type:'image/png'})]})}catch(e){if(e.name!=='AbortError')$('#dlmsg').textContent=t('cardFail')}})}
 $('#dl').addEventListener('click',async()=>{
  if(!downloads)return;const m=$('#dlmsg');
  try{const b=await new Promise(r=>$('#cv').toBlob(r,'image/png'));
@@ -604,6 +918,7 @@ function applyLang(l){lang=l;try{localStorage.setItem('poster-lang',l)}catch(e){
  document.documentElement.lang=l;
  for(const el of document.querySelectorAll('[data-i]'))el.innerHTML=t(el.dataset.i);
  for(const el of document.querySelectorAll('[data-ip]'))el.placeholder=t(el.dataset.ip);
+ for(const el of document.querySelectorAll('[data-il]'))el.setAttribute('aria-label',t(el.dataset.il));$('#stShare').textContent=t(canShare?'share':'saveCard');
  for(const el of document.querySelectorAll('[data-ia]'))el.alt=t(el.dataset.ia);
  for(const b of document.querySelectorAll('.lang button'))b.setAttribute('aria-pressed',b.dataset.l===l);
  if(stFn)status(stFn,stErr);$('#dlmsg').textContent=t('dlmsg');list()}
