@@ -53,11 +53,11 @@ header p{margin:0;font-size:clamp(17px,2vw,21px);max-width:44ch;text-wrap:balanc
 .cta label,.cta button{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:26px;font-weight:700;font-size:17px;cursor:pointer;border:0;transition:transform .18s}
 .cta label{background:#fff7f0;color:#8f2616}.cta button{background:#140a07;color:#fff7f0}
 .cta label:hover,.cta button:hover{transform:translateY(-2px)}.cta label:active,.cta button:active{transform:scale(.97)}
-.top{justify-self:end;display:flex;gap:8px}#helpB{height:46px;padding:0 18px;border-radius:23px;border:1px solid rgba(255,247,240,.6);background:var(--red);color:#fff7f0;font-weight:700;font-size:15px;cursor:pointer}
+.hdtop{justify-self:end;display:flex;gap:8px}#helpB{height:46px;padding:0 18px;border-radius:23px;border:1px solid rgba(255,247,240,.6);background:var(--red);color:#fff7f0;font-weight:700;font-size:15px;cursor:pointer}
 .lang{display:flex;border:1px solid rgba(255,247,240,.6);border-radius:22px;overflow:hidden;background:var(--red)}
 .lang button{height:44px;min-width:54px;padding:0 14px;border:0;background:none;color:#fff7f0;font-weight:700;cursor:pointer;font-size:15px}
 .lang button[aria-pressed=true]{background:#fff7f0;color:#8f2616}
-@media(min-width:700px){header>div{padding:26px 20px 44px}header .top{margin-bottom:-46px}}
+@media(min-width:700px){header>div{padding:26px 20px 44px}header .hdtop{margin-bottom:-46px}}
 @keyframes up{from{transform:translateY(110%)}to{transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 </style>
@@ -75,7 +75,7 @@ header p{margin:0;font-size:clamp(17px,2vw,21px);max-width:44ch;text-wrap:balanc
 </style>
 <div class="notice" id="notice" role="status"><div class="mq"><div class="mqt"><span data-i="notice"></span><span aria-hidden="true" data-i="notice"></span></div></div><button type="button" id="noticeX" aria-label="Close">×</button></div>
 <header><canvas id="bgHero" aria-hidden="true"></canvas><div>
-<div class="top"><button type="button" id="helpB" data-i="helpB"></button><div class="lang" role="group" aria-label="Language"><button type="button" data-l="th" aria-pressed="true">ไทย</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
+<div class="hdtop"><button type="button" id="helpB" data-i="helpB"></button><div class="lang" role="group" aria-label="Language"><button type="button" data-l="th" aria-pressed="true">ไทย</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
 <h1 aria-label="Running Recap"><span aria-hidden="true"><b>Running</b></span> <span aria-hidden="true"><b>Recap</b></span></h1>
 <p data-i="sub"></p>
 <div class="cta"><label for="file" data-i="heroGo"></label><button type="button" data-play data-i="heroDemo"></button></div>
