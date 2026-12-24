@@ -1121,6 +1121,14 @@ function rimLight(c,x,y,w,h,r,lw,a){const g=c.createLinearGradient(x,y,x+w,y+h);
 const satinCss=(k,h)=>{const T=satinOf(k,h);return satinSpots(k,T).reverse().map(([u,v,r,q])=>`radial-gradient(circle at ${u*100}% ${v*100}%,${q},${q.slice(0,7)}00 ${Math.round(r*85)}%)`).join()+','+T[0]};
 const ownFoil=h=>[mix(h,'#000000',.34),mix(h,'#ffffff',.34),h,mix(h,'#ffffff',.66),mix(h,'#000000',.16),mix(h,'#ffffff',.2),mix(h,'#000000',.34)];
 
+/* rings around a route, like contour lines: evenly spaced whatever its shape, fading outwards. The inside of a loop stays clear */
+function rings(c,sh,x,y,w,h,rw,rh,col,a){
+ const q=1.5,o=document.createElement('canvas'),g=o.getContext('2d'),xs=sh.map(p=>p[0]),ys=sh.map(p=>p[1]),e=sh[sh.length-1],size=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)),loop=Math.hypot(e[0]-sh[0][0],e[1]-sh[0][1])<size*.12;
+ o.width=w*q;o.height=h*q;g.scale(q,q);g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=col;const line=(px,op,al)=>{g.globalCompositeOperation=op;g.globalAlpha=al;g.lineWidth=px;fitShape(g,sh,w/2,h/2,rw,rh)};
+ for(let i=6;i>0;i--){const d=14+i*46;line(2*d+4,'destination-out',1);line(2*d+4,'source-over',.86-i*.115);line(2*d-4,'destination-out',1)}
+ if(loop){g.globalCompositeOperation='destination-out';g.globalAlpha=1;g.lineWidth=1;fitShape(g,sh,w/2,h/2,rw,rh);g.fill()}
+ c.save();c.globalAlpha=a;c.drawImage(o,x,y,w,h);c.restore();
+}
 function drawCard(list,year,name,cv=$('#cv'),sz=size){
  const S=SIZES[sz],th=THEMES[theme],K=bibK(cols.card.main||BIBC[BIBT[theme]].a),F='Inter,"Noto Sans Thai",sans-serif';W=S.w;H=S.h;cv.width=W;cv.height=H;const c=cv.getContext('2d');
  if(!th.clear){c.fillStyle=cols.card.bg||th.bg;c.fillRect(0,0,W,H)}
@@ -1136,10 +1144,10 @@ function drawCard(list,year,name,cv=$('#cv'),sz=size){
  const ty=!R&&list.length?runnerType(list):null,badge=(R?(km>44.5?'Ultra':km>=41.5?'Marathon':km>=20.5&&km<22.5?'Half':Math.round(km)+'K'):lev).toUpperCase();
  c.font=`800 30px ${F}`;const bw=c.measureText(badge).width+48;rbox(c,936-bw,72,bw,58,29);c.fillStyle=fk==='holo'?'#e6d6ff':MT?FL[5]:mix(K.a,'#ffffff',lum(K.a)<.45?.5:.2);c.fill();put(badge,936-bw/2,112,30,deep,{al:'center'});
  const ti=R?rname(R)||'Race':ty?ty.name:'Runner',mw=936-bw-64-30;let n=wrap(c,ti,62,mw,1);if(n.px<46||n.o.length>1)n=wrap(c,ti,46,mw,2);n.o.forEach((l,i)=>put(l,64,(n.o.length>1?92:122)+i*n.px*1.08,n.px,'#ffffff',{max:mw}));
- /* art window: the route alone on satin, nothing behind it (owner's choice) */
+ /* art window: the route on satin with rings around it, on every card (owner's choice); no pattern of other routes */
  const ax=60,ay=176,aw=880,ah=R?(name?770:850):700,hr=R?null:homeRoute(list),lead=R?R:hr&&hr.n>=3?hr.run:G.reduce((a,r)=>!a||r.dist>a.dist?r:a,null);
  foilBox.art=ah/1400;c.save();rbox(c,ax,ay,aw,ah,28);c.clip();satin(c,ax,ay,aw,ah,fk,K.a);
- if(lead&&lead.shape){const cx=ax+aw/2,cy=ay+ah/2;c.globalAlpha=1;c.strokeStyle='#ffffff';c.lineWidth=34;fitShape(c,lead.shape,cx,cy,aw*.68,ah*.66);c.strokeStyle=deep;c.lineWidth=16;fitShape(c,lead.shape,cx,cy,aw*.68,ah*.66)}
+ if(lead&&lead.shape){const cx=ax+aw/2,cy=ay+ah/2,pale=!!MT||(fk==='own'&&lum(K.a)>.42);rings(c,lead.shape,ax,ay,aw,ah,aw*.68,ah*.66,pale?deep:'#ffffff',pale?.5:.8);c.globalAlpha=1;c.strokeStyle='#ffffff';c.lineWidth=34;fitShape(c,lead.shape,cx,cy,aw*.68,ah*.66);c.strokeStyle=deep;c.lineWidth=16;fitShape(c,lead.shape,cx,cy,aw*.68,ah*.66)}
  else put(fmt(km,km<100?1:0),ax+aw/2,ay+ah/2+90,260,deep,{al:'center',max:aw-80});
  c.restore();
  rimLight(c,ax,ay,aw,ah,28,4,.8);
