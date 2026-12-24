@@ -1129,19 +1129,17 @@ function drawCard(list,year,name,cv=$('#cv'),sz=size){
  c.save();c.translate(X,Y);c.scale(k,k);c.lineJoin=c.lineCap='round';c.textBaseline='alphabetic';
  const R=bibRace(list),G=list.filter(r=>r.shape),races=list.filter(isRace),km=(R?R.dist:list.reduce((s,r)=>s+r.dist,0))/1000,secs=R?R.secs:list.reduce((s,r)=>s+r.secs,0);
  const lev=TIER.find(t=>km>=t[0])[1],fk=!R&&(METAL[foilK]||foilK==='level')?lev.toLowerCase():foilK==='level'?'holo':foilK;foilBox.k=fk;foilBox.of=R?'race':'year';foilBox.lev=lev.toLowerCase();
- const MT=METAL[fk],FL=MT?MT.f:fk==='own'?ownFoil(K.a):HOLO,pale=!!MT||(fk==='own'&&lum(K.a)>.42);
+ const MT=METAL[fk],FL=MT?MT.f:fk==='own'?ownFoil(K.a):HOLO;
  const deep=MT?MT.deep:mix(K.a,'#000000',.84),put=(s,x,y,px,col,{w=800,al='left',max=1e4}={})=>{do{c.font=`${w} ${px}px ${F}`}while(c.measureText(s).width>max&&(px-=2)>14);c.textAlign=al;c.fillStyle=col;c.fillText(s,x,y);return c.measureText(s).width};
  c.save();rbox(c,0,0,1000,1400,58);c.clip();satin(c,0,0,1000,1400,fk,K.a);c.restore();rimLight(c,0,0,1000,1400,58,5,.95);rbox(c,26,26,948,1348,38);c.fillStyle=deep;c.fill();
  /* name and class */
  const ty=!R&&list.length?runnerType(list):null,badge=(R?(km>44.5?'Ultra':km>=41.5?'Marathon':km>=20.5&&km<22.5?'Half':Math.round(km)+'K'):lev).toUpperCase();
  c.font=`800 30px ${F}`;const bw=c.measureText(badge).width+48;rbox(c,936-bw,72,bw,58,29);c.fillStyle=fk==='holo'?'#e6d6ff':MT?FL[5]:mix(K.a,'#ffffff',lum(K.a)<.45?.5:.2);c.fill();put(badge,936-bw/2,112,30,deep,{al:'center'});
  const ti=R?rname(R)||'Race':ty?ty.name:'Runner',mw=936-bw-64-30;let n=wrap(c,ti,62,mw,1);if(n.px<46||n.o.length>1)n=wrap(c,ti,46,mw,2);n.o.forEach((l,i)=>put(l,64,(n.o.length>1?92:122)+i*n.px*1.08,n.px,'#ffffff',{max:mw}));
- /* art window: the route with its echoes, over foil */
+ /* art window: the route alone on satin, nothing behind it (owner's choice) */
  const ax=60,ay=176,aw=880,ah=R?(name?770:850):700,hr=R?null:homeRoute(list),lead=R?R:hr&&hr.n>=3?hr.run:G.reduce((a,r)=>!a||r.dist>a.dist?r:a,null);
  foilBox.art=ah/1400;c.save();rbox(c,ax,ay,aw,ah,28);c.clip();satin(c,ax,ay,aw,ah,fk,K.a);
- if(!R&&G.length){c.strokeStyle=pale?deep:'#ffffff';c.lineWidth=3;c.globalAlpha=pale?.24:.5;const z=146;for(let y=0;y<6;y++)for(let x=-1;x<7;x++)trace(c,G[(y*8+x+1)%G.length].shape,ax+x*z+(y%2?z/2:0)+22,ay+y*z-60+22,z-44,0,1);c.globalAlpha=1}
- if(lead&&lead.shape){const cx=ax+aw/2,cy=ay+ah/2;if(R)for(let i=5;i>0;i--){c.globalAlpha=(.75-i*.11)*(pale?.5:1);c.strokeStyle=pale?deep:'#ffffff';c.lineWidth=4;fitShape(c,lead.shape,cx,cy,aw*.68+i*120,ah*.66+i*120)}
-  c.globalAlpha=1;c.strokeStyle='#ffffff';c.lineWidth=34;fitShape(c,lead.shape,cx,cy,aw*.68,ah*.66);c.strokeStyle=deep;c.lineWidth=16;fitShape(c,lead.shape,cx,cy,aw*.68,ah*.66)}
+ if(lead&&lead.shape){const cx=ax+aw/2,cy=ay+ah/2;c.globalAlpha=1;c.strokeStyle='#ffffff';c.lineWidth=34;fitShape(c,lead.shape,cx,cy,aw*.68,ah*.66);c.strokeStyle=deep;c.lineWidth=16;fitShape(c,lead.shape,cx,cy,aw*.68,ah*.66)}
  else put(fmt(km,km<100?1:0),ax+aw/2,ay+ah/2+90,260,deep,{al:'center',max:aw-80});
  c.restore();
  rimLight(c,ax,ay,aw,ah,28,4,.8);
