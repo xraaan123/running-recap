@@ -99,11 +99,12 @@ main{max-width:1320px;margin:auto;padding:20px 20px 48px;display:grid;gap:16px;g
 .how a{color:var(--red);font-weight:700}
 .how .warn{color:var(--red);font-weight:700}
 .how p{margin:0;padding:0 14px 12px;font-size:14px;color:var(--mut)}
-.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 18px;background:var(--card);cursor:pointer;text-align:center;transition:border-color .15s}
+.drop{position:relative;overflow:hidden;display:block;border:2px dashed var(--line);border-radius:12px;padding:22px 18px;background:var(--card);cursor:pointer;text-align:center;transition:border-color .15s}
 .drop:hover,.drop.on{border-color:var(--red)}
 .drop b{display:block;font-size:19px;margin-bottom:4px}
 .drop span{color:var(--mut);font-size:14px}
-.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}/* Safari draws the file button past this 1px box: keep it clipped, or the page gets wider than the phone */
+header,main,footer{overflow-x:clip}dialog:focus{outline:none}
 #status{margin:10px 0 0;font-size:15px;min-height:1.5em}
 #status:empty{display:none}
 #status.err{color:var(--red)}
@@ -285,7 +286,7 @@ main{display:flex;flex-direction:column;align-items:stretch;padding-bottom:24px}
 .poster{position:sticky;top:0;z-index:5;margin:0 -20px;padding:12px 20px 10px;gap:10px;background:var(--bg);border-bottom:1px solid var(--line)}
 main.typing .poster{position:static}
 .poster img{width:auto;max-width:100%;height:38vh;height:38svh;min-height:210px;max-height:460px;box-shadow:none;outline:1px solid var(--line)}
-.poster .act button{height:44px;padding:0 16px;font-size:15px;white-space:nowrap}#themes button{font-size:15px;gap:6px;padding:0 6px}.poster .act{gap:8px;flex-wrap:nowrap}
+.poster .act button{height:44px;padding:0 16px;font-size:15px;white-space:nowrap}#themes button{font-size:15px;gap:6px;padding:0 6px}.poster .act{gap:8px;flex-wrap:nowrap}@media(max-width:350px){.poster .act{gap:6px}.poster .act button{padding:0 11px;font-size:14px}#pal{gap:4px}#pal button{width:40px;height:40px}}
 .poster #cliptip,.poster #dlmsg.def{display:none}.poster small{padding:0;line-height:1.3;font-size:13px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;width:100%;max-width:560px;background:var(--card);border-radius:14px;padding:4px}
 .tabs button{height:44px;border:0;border-radius:11px;background:none;padding:0 4px;font-weight:700;font-size:15px;cursor:pointer;color:var(--mut)}
@@ -354,11 +355,11 @@ footer a:hover{color:var(--red);text-decoration:underline}
 #hpS img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:1px solid var(--line);background:var(--card);flex:0 1 auto;min-height:150px}
 #hpS h3{margin:16px 0 4px;font-size:20px;font-weight:800;text-wrap:balance}#hpS p{margin:0;font-size:15.5px;line-height:1.5;color:var(--mut);text-wrap:balance}
 #hpS a{color:var(--red);font-weight:700}#hpS p+p{margin-top:6px}
-#hpF{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 20px 18px}
+#hpF{position:relative;z-index:1;background:var(--bg);transform:translateZ(0);flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:16px 20px 18px}
 #hpF button{height:46px;padding:0 20px;border-radius:23px;font-weight:700;cursor:pointer;border:1px solid var(--line);background:none;color:inherit}#hpBk{justify-self:start}#hpBk:disabled{visibility:hidden}#hpNx{justify-self:end;background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
 #hpD{display:flex;gap:7px}#hpD i{width:8px;height:8px;border-radius:4px;background:var(--line);transition:width .25s,background .25s}#hpD i.on{width:22px;background:var(--ink)}
 </style>
-<dialog id="help" aria-labelledby="hpT">
+<dialog id="help" tabindex="-1" aria-labelledby="hpT">
 <div id="hpTop"><h2 id="hpT" data-i="helpB"></h2><button type="button" id="hpX" data-il="close"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 3l12 12M15 3L3 15"/></svg></button></div>
 <div id="hpS" tabindex="0">
 <section><img alt=""><h3 data-i="hp1"></h3><p data-i="hp1t"></p><p><a href="#howto" id="hpGet" data-i="how"></a></p></section>
@@ -368,7 +369,7 @@ footer a:hover{color:var(--red);text-decoration:underline}
 </div>
 <div id="hpF"><button type="button" id="hpBk" data-i="hpBack"></button><div id="hpD" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button type="button" id="hpNx"></button></div>
 </dialog>
-<dialog id="story" aria-label="Running Recap Story">
+<dialog id="story" tabindex="-1" aria-label="Running Recap Story">
 <div id="stView">
 <div class="stbox"><div id="stage" role="img"><canvas></canvas><canvas></canvas><div id="stBars" aria-hidden="true"></div><span id="stSample" data-i="sampleTag"></span></div>
 <button type="button" id="stPrev" data-il="prev"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="stNext" data-il="next"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -923,7 +924,7 @@ function go(d){
 async function openStory(){
  await fontsReady();ST.deck=buildDeck();ST.play=ST.deck.filter(k=>!k.extra);if(!ST.play.length)return;
  ST.sel.clear();ST.pause=false;$('#stPause').setAttribute('aria-pressed',false);showPick(false);$('#stSample').hidden=!!runs;
- $('#stBars').innerHTML=ST.play.map(()=>'<i><b></b></i>').join('');if(!$('#story').open)$('#story').showModal();
+ $('#stBars').innerHTML=ST.play.map(()=>'<i><b></b></i>').join('');if(!$('#story').open){$('#story').showModal();$('#story').focus()}
  document.documentElement.style.overflow='hidden';stSize();[ST.A,ST.B]=$('#stage').querySelectorAll('canvas');ST.i=0;ST.ms=0;ST.A.style.zIndex=2;ST.B.style.zIndex=1;say('');
  cancelAnimationFrame(ST.raf);ST.last=performance.now();ST.raf=requestAnimationFrame(stFrame);
 }
@@ -1161,7 +1162,7 @@ new MutationObserver(()=>$('#dlmsg').classList.toggle('def',$('#dlmsg').textCont
 {const d=$('#help'),v=$('#hpS'),N=v.children.length;let at=0;
  const show=()=>{at=Math.max(0,Math.min(N-1,Math.round(v.scrollLeft/(v.clientWidth||1))));[...$('#hpD').children].forEach((x,i)=>x.classList.toggle('on',i===at));$('#hpBk').disabled=at===0;$('#hpNx').textContent=t(at===N-1?'hpDone':'hpNext')};
  const to=i=>v.scrollTo({left:i*v.clientWidth,behavior:calm?'auto':'smooth'});
- $('#helpB').addEventListener('click',()=>{[...v.querySelectorAll('img')].forEach((m,i)=>m.src=`help/${lang}-${i+1}.webp`);d.showModal();v.scrollLeft=0;show()});
+ $('#helpB').addEventListener('click',()=>{[...v.querySelectorAll('img')].forEach((m,i)=>m.src=`help/${lang}-${i+1}.webp`);d.showModal();d.focus();v.scrollLeft=0;show()});
  v.addEventListener('scroll',show,{passive:true});$('#hpNx').addEventListener('click',()=>at===N-1?d.close():to(at+1));$('#hpBk').addEventListener('click',()=>to(at-1));
  $('#hpX').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d)d.close()});
  d.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();to(at+1)}else if(e.key==='ArrowLeft'){e.preventDefault();to(at-1)}});
